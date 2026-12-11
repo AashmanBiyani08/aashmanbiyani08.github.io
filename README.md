@@ -1,0 +1,74 @@
+# Aashman Biyani · The Tea Desk
+
+Live at **https://aashmanbiyani08.github.io**
+
+A portfolio you can pick up. The top of the page is a small 3D room in Jaipur with a desk on which every object stands for something real: the phone is the Pushaan order agent, the laptop is the Pivot Path document pipeline, the calculator is Sahi Byaaj, the sailboat is Keel, the shelf holds the hackathon trophies, the frame on the wall holds the awards. Click any of them and a drawer opens with the working demo or the story behind it. Below the room the same content reads as an ordinary scrolling page, so nothing is locked behind the 3D.
+
+Plain HTML, CSS and JavaScript. No build step, no framework, no npm install.
+
+## Run it locally
+
+From this folder:
+
+```bash
+python3 -m http.server 4321
+```
+
+Then open http://localhost:4321. Opening `index.html` straight from the file system will not work, because the 3D modules load over HTTP.
+
+## Publishing
+
+The live site is GitHub Pages, served from the `main` branch of `AashmanBiyani08/aashmanbiyani08.github.io`.
+
+From the working folder, `python3 .claude/deploy.py "what changed"` publishes an update. It copies the site into that repo, leaves out the local tooling (`.claude/`) and the old résumé PDF, and strips the `TODO(Aashman)` working notes. Then it commits and pushes. The change is live a minute or two later.
+
+- `og:image` and `twitter:image` are full URLs on purpose: LinkedIn and WhatsApp only show the preview card when the image link is a full URL.
+- `404.html` sends people back to `/`, which works because this is a user site at the domain root.
+
+## The page, top to bottom
+
+| Section | On the desk | Drawer key |
+| --- | --- | --- |
+| Hero: name and "Pick anything up" | the whole room | |
+| Lens: pick a role, get walked to the matching work | | |
+| 01 Internships: Pushaan Tradelink | the phone, the tea tins | `pushaan`, `blend` |
+| 01 Internships: Pivot Path | the laptop | `pivot` |
+| 02 Projects: Sahi Byaaj, Semantic File Search, Keel | the calculator, the folders, the sailboat | `sahi`, `nexa`, `keel` |
+| 03 Hackathons | the shelf | `hacks` |
+| 04 GDG On Campus VIT and the two blogs | the magazines | `gdg` |
+| 05 Awards, and the skill each one stands for | the frame by the clock | `awards` |
+| 06 How I work | the corkboard | `how` |
+| 07 Contact | the kulhad | `contact` |
+
+## What is where
+
+| File | What it does |
+| --- | --- |
+| `index.html` | All the words and links. Each block that a desk object opens carries `data-panel="…"`. |
+| `404.html` | The "fell off the desk" page. Self-contained, follows the saved theme. |
+| `css/style.css` | Design tokens at the top (light "gallery white" and dark "Night shift"), then every section in page order. |
+| `js/main.js` | Theme switch, scroll reveals, and the lens: chips, the jump to each match, the floating "1 of N" bar. |
+| `js/ui.js` | Drawer, desk tour order, ⌘K menu and its answers, the 30-second version, chai cup, India clock. |
+| `js/agent.js` | The WhatsApp order agent demo and the tea blending widget. |
+| `js/docai.js` | The page router demo for the Document AI pipeline. |
+| `js/builds.js` | The Sahi Byaaj interest check and the search-by-meaning demo. |
+| `js/world.js` | The 3D room: renderer, camera moves, lighting, day and night, pins, the order bubbles. |
+| `js/world/room.js`, `props.js`, `tex.js` | Room and shelf, desk objects, and every texture and screen (all drawn in code, no image files). |
+| `assets/` | Favicon and share image (`og.jpg`, 1200×630, captured from the site at night). The résumé download is off the live site until the new PDF is in. |
+
+## Editing content
+
+- Words, links and write-ups: `index.html`.
+- Desk tour order and pin labels: `TOUR` in `js/ui.js`. Each key needs a matching `data-panel` in `index.html`.
+- Answers in the ⌘K menu: `FAQ` in `js/ui.js`.
+- What each lens says and where it walks people: `LENS` in `js/main.js`, plus the `data-tags` on each block in `index.html`.
+- Messages on the 3D phone: `MSGS` in `js/world.js`.
+- The camera framing for each object: `FOCUS` in `js/world.js`.
+- The awards print on the wall and the laptop screen: `awards()` and `docScreen()` in `js/world/tex.js`.
+
+## Notes
+
+- Three.js 0.170 loads from the jsDelivr CDN at runtime. If WebGL or the CDN is unavailable, the page shows the 2D version automatically.
+- People who ask their system for reduced motion get a still room and no animated reveals.
+- Customer names, order quantities and file names in the demos are illustrative, not real client data. The Document AI scores are the pipeline's own measured results.
+- Keel's card is written from the project's own README (Samsung PRISM GenAI Hackathon 2026). Its "with and without Keel" replay is a simplified illustration. The card has no code link because the repo is private; it links to the team's demo video instead.

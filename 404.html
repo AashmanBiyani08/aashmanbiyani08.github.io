@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Not on the desk · Aashman Biyani</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#F7F6F3" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ab-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root { --paper:#F7F6F3; --card:#FFFFFF; --ink:#151411; --ink-2:#45423B; --ink-3:#7A766C; --line:rgba(21,20,17,.12); --pink:#D9445F; --tea:#C98A4B; }
+    [data-theme="dark"] { --paper:#12110E; --card:#1C1A16; --ink:#F2ECDF; --ink-2:#BFB7A6; --ink-3:#847C6D; --line:rgba(242,236,223,.13); --pink:#FF6B85; --tea:#D9A066; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; display: grid; place-items: center; padding: 32px 24px; background: var(--paper); color: var(--ink);
+      font: 400 17px/1.6 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+    main { max-width: 640px; text-align: center; }
+    .ring { width: 132px; height: 132px; margin: 0 auto 28px; display: block; }
+    .ring circle { fill: none; stroke: var(--tea); }
+    .eyebrow { margin: 0 0 14px; font: 500 12px/1.4 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+    h1 { margin: 0 0 16px; font: 400 clamp(44px, 8vw, 76px)/1.02 'Instrument Serif', Georgia, serif; letter-spacing: -.015em; text-wrap: balance; }
+    h1 em { color: var(--pink); }
+    p.lead { margin: 0 auto 30px; max-width: 460px; color: var(--ink-2); }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; background: var(--ink); color: var(--paper);
+      font-weight: 500; font-size: 15px; text-decoration: none; transition: transform .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="44" stroke-width="7" opacity=".5" />
+      <circle cx="60" cy="60" r="44" stroke-width="2.5" opacity=".7" stroke-dasharray="210 66" transform="rotate(-40 60 60)" />
+    </svg>
+    <p class="eyebrow">404 · Not on the desk</p>
+    <h1>This page fell <em>off the desk.</em></h1>
+    <p class="lead">The link may be old, or the page may have moved. Everything I’ve built is still on the desk.</p>
+    <a class="btn" href="/">Back to the desk <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>

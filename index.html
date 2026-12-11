@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Aashman Biyani · Portfolio</title>
+  <meta name="description" content="This is my desk. Everything on it is something I built, wrote or won: internships at Pushaan Tradelink and Pivot Path, projects like Sahi Byaaj, four hackathons, GDG On Campus VIT and a few awards. Pick anything up." />
+  <meta name="theme-color" content="#F7F6F3" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Aashman Biyani · Portfolio" />
+  <meta property="og:description" content="This is my desk. Everything on it is something I built, wrote or won. Pick anything up." />
+  <meta property="og:url" content="https://aashmanbiyani08.github.io/" />
+  <!-- full URLs on purpose: LinkedIn and WhatsApp ignore relative image links -->
+  <meta property="og:image" content="https://aashmanbiyani08.github.io/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A small 3D room in Jaipur at night: a desk with a laptop, a phone of incoming orders, tea tins, a toy sailboat and a trophy shelf, next to the name Aashman Biyani." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Aashman Biyani",
+      "url": "https://aashmanbiyani08.github.io/",
+      "sameAs": ["https://www.linkedin.com/in/aashman-biyani/", "https://github.com/AashmanBiyani08"],
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "VIT Vellore" },
+      "homeLocation": { "@type": "Place", "name": "Jaipur, India" }
+    }
+  </script>
+  <meta name="twitter:image" content="https://aashmanbiyani08.github.io/assets/og.jpg" />
+  <link rel="canonical" href="https://aashmanbiyani08.github.io/" />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ab-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Aashman Biyani, back to top">
+        <span class="brand-mark">ab</span>
+        <span class="brand-name">Aashman Biyani</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#internships">Internships</a>
+        <a href="#projects">Projects</a>
+        <a href="#hackathons">Hackathons</a>
+        <a href="#community">GDG</a>
+        <a href="#awards">Awards</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="kbd-btn" data-open-palette aria-label="Open command menu">
+          <span class="kbd-desktop"><kbd>⌘</kbd><kbd>K</kbd></span>
+          <span class="kbd-mobile">Menu</span>
+        </button>
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle night shift">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.3 8.3 0 1 0 10.8 10.8Z"/></svg>
+        </button>
+        <button class="pill-btn" data-open-recruiter>
+          <span class="pill-dot"></span>30-sec version
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ THE DESK (3D) ============ -->
+    <section class="world" id="top" aria-label="Introduction: an explorable 3D desk">
+      <div class="world-stage" id="worldStage">
+        <canvas id="worldCanvas" aria-hidden="true"></canvas>
+        <div class="world-loader" id="worldLoader" aria-hidden="true">
+          <span class="loader-cup"><i></i><i></i><i></i></span>
+          <span class="mono">Brewing the desk…</span>
+        </div>
+      </div>
+
+      <div class="world-copy container">
+        <div class="world-copy-inner" id="worldCopy">
+          <h1 class="hero-title hero-name reveal">
+            Aashman
+            <span class="hl-word">Biyani<svg class="hl-underline" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16 C 60 6, 120 22, 180 12 S 270 8, 297 14"/></svg></span>
+          </h1>
+          <p class="hero-sub reveal">
+            This is my desk. Everything on it is something I built, wrote or won. <strong>Pick anything up.</strong>
+          </p>
+          <div class="hero-ctas reveal">
+            <button class="btn btn-primary btn-tour" id="exploreBtn">Take the desk tour <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="world-hint mono reveal" id="worldHint">
+            <span class="hint-3d"><span class="hint-mouse">Drag to look around · Click anything on the desk</span><span class="hint-touch">Tap anything on the desk · Swipe sideways to turn</span></span>
+            <a href="#lens" class="hint-2d">Prefer scrolling? The classic view ↓</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="world-pins" id="worldPins" aria-label="Objects on the desk"></div>
+    </section>
+
+    <!-- ============ LENS ============ -->
+    <section class="lens" id="lens" aria-labelledby="lensTitle">
+      <div class="container">
+        <div class="lens-inner reveal">
+          <div>
+            <p class="eyebrow">Choose a lens</p>
+            <h2 class="lens-title" id="lensTitle">What are you hiring for?</h2>
+          </div>
+          <div class="lens-right">
+            <div class="lens-chips" role="radiogroup" aria-label="Highlight work relevant to">
+              <button role="radio" aria-checked="true" data-lens="all">Everything</button>
+              <button role="radio" aria-checked="false" data-lens="product">Product</button>
+              <button role="radio" aria-checked="false" data-lens="growth">Growth &amp; GTM</button>
+              <button role="radio" aria-checked="false" data-lens="automation">Automation &amp; AI</button>
+              <button role="radio" aria-checked="false" data-lens="story">Writing &amp; Leadership</button>
+            </div>
+            <p class="lens-reply" id="lensReply" aria-live="polite">Pick one and I’ll walk you straight to the work that fits. Or scroll on: almost everything below is something you can actually use.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 01 INTERNSHIPS ============ -->
+    <section class="section" id="internships" aria-labelledby="internTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="sec-num">01</span>
+          <div>
+            <p class="eyebrow">Internships · 2026</p>
+            <h2 class="sec-title" id="internTitle">Real teams, <em>real bottlenecks.</em></h2>
+          </div>
+        </header>
+
+        <!-- PUSHAAN TRADELINK -->
+        <article class="intern" id="pushaan" data-panel="pushaan" aria-labelledby="pushaanTitle">
+        <div class="intern-head reveal">
+          <div class="intern-id">
+            <span class="intern-mark" aria-hidden="true">P</span>
+            <div>
+              <p class="intern-co">Pushaan Tradelink <span>· Jaipur</span></p>
+              <p class="intern-role mono">Product &amp; Automation Intern · May 2026 → now</p>
+            </div>
+          </div>
+          <div class="intern-links">
+            <a class="link-chip link-chip-hot" href="https://medium.com/gdg-vit/dad-called-me-a-failure-i-built-his-replacement-instead-d921723630d0" target="_blank" rel="noopener">Read the story <span aria-hidden="true">↗</span></a>
+            <a class="link-chip" href="https://github.com/AashmanBiyani08/Pushaan_OrderAgent" target="_blank" rel="noopener">Order agent code <span aria-hidden="true">↗</span></a>
+            <a class="link-chip" href="https://github.com/AashmanBiyani08/pushaan-blending-system" target="_blank" rel="noopener">Blending system code <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <h3 class="intern-title reveal" id="pushaanTitle">A tea business that ran on <em>one man’s memory.</em></h3>
+
+        <div class="case-grid">
+          <div class="case-story">
+            <div class="story-step reveal" data-tags="product automation">
+              <span class="story-k">The problem</span>
+              <p>Orders arrived as WhatsApp texts, often in shorthand only one person could read, then got typed into Tally one by one. It was the business’s <strong>biggest bottleneck</strong>.</p>
+            </div>
+            <div class="story-step reveal" data-tags="product">
+              <span class="story-k">Why build, not buy</span>
+              <p>No off-the-shelf tool handled how these customers actually order: casual, inconsistent messages that only make sense if you know their past orders.</p>
+            </div>
+            <div class="story-step reveal" data-tags="product automation">
+              <span class="story-k">What I owned</span>
+              <p>The process design, the business logic and every edge-case decision. I directed the technical build with AI-assisted development.</p>
+            </div>
+            <div class="story-step reveal" data-tags="product automation">
+              <span class="story-k">Trust before speed</span>
+              <p>A <strong>review step</strong> lets the GM check every drafted order before anything goes live. Nobody has to take an AI’s word for it.</p>
+            </div>
+            <div class="story-step reveal" data-tags="product automation">
+              <span class="story-k">The result</span>
+              <p>Three attempts later, a system anyone on the team can use, and <strong class="hl-green">≈84.2% less time</strong> spent on order-taking.</p>
+            </div>
+            <ul class="stack-chips reveal" aria-label="Stack">
+              <li>Make.com</li><li>Claude API</li><li>Google Sheets &amp; Drive</li><li>TallyPrime</li>
+            </ul>
+          </div>
+
+          <!-- ORDER AGENT DEMO -->
+          <div class="agent card reveal" id="agent" data-tags="automation product">
+            <div class="agent-top">
+              <span class="agent-title"><span class="live-dot"></span>Order agent · live demo</span>
+              <span class="agent-note">Illustrative messages. Real customer data stays private.</span>
+            </div>
+
+            <div class="agent-tabs" role="tablist" aria-label="Pick an incoming message" id="agentTabs"></div>
+
+            <div class="agent-body">
+              <div class="chat">
+                <div class="chat-head" id="chatHead"></div>
+                <div class="chat-body" id="chatBody"></div>
+              </div>
+
+              <div class="console" aria-live="polite">
+                <ol class="pipeline" id="pipeline">
+                  <li data-step="read"><span class="pip"></span><div><b>Read the message</b><small></small></div></li>
+                  <li data-step="match"><span class="pip"></span><div><b>Match the customer</b><small></small></div></li>
+                  <li data-step="resolve"><span class="pip"></span><div><b>Resolve “last time” references</b><small></small></div></li>
+                  <li data-step="draft"><span class="pip"></span><div><b>Draft the order</b><small></small></div></li>
+                  <li data-step="review"><span class="pip"></span><div><b>Human review</b><small></small></div></li>
+                </ol>
+                <div class="draft" id="draft" hidden></div>
+                <div class="review" id="review" hidden></div>
+              </div>
+            </div>
+
+            <div class="agent-foot">
+              <button class="btn btn-primary" id="runAgent">Run the agent <span aria-hidden="true">▸</span></button>
+              <div class="ledger">
+                <span class="ledger-lbl mono">→ Tally</span>
+                <ol id="ledger" aria-label="Orders pushed to Tally"><li class="ledger-empty">Approved orders land here</li></ol>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- three systems -->
+        <div class="systems">
+          <article class="sys card reveal" data-tags="automation product">
+            <span class="sys-k mono">System 01</span>
+            <h3>The order agent</h3>
+            <p>Reads messy WhatsApp orders, matches them to past orders and products, and drafts them for a human to approve. The demo above shows how it works.</p>
+          </article>
+          <article class="sys card reveal" data-tags="automation growth">
+            <span class="sys-k mono">System 02</span>
+            <h3>The win-back agent</h3>
+            <p>Customers drift away quietly. A second agent notices and brings them back, so keeping customers no longer depends on someone remembering to call.</p>
+          </article>
+          <article class="sys card sys-blend reveal" data-tags="automation product" data-panel="blend">
+            <span class="sys-k mono">System 03</span>
+            <h3>The blending system</h3>
+            <p>Replaced Excel stock sheets with a web app that tracks every tea lot and blend in real time. Now extending it to take orders and host the catalog online.</p>
+            <div class="blend" id="blend">
+              <div class="blend-head">
+                <b>Masala Chai House Blend</b>
+                <span class="mono blend-id" id="blendId">B-1207</span>
+              </div>
+              <div class="lots" id="lots"></div>
+              <div class="blend-actions">
+                <button class="btn btn-small btn-primary" id="blendBtn">Blend 10 kg</button>
+                <button class="btn btn-small btn-quiet" id="blendReset">Reset</button>
+              </div>
+              <p class="blend-log mono" id="blendLog" aria-live="polite">Every blend knows exactly which lots it came from. (Illustrative numbers.)</p>
+            </div>
+          </article>
+        </div>
+
+        <blockquote class="pull reveal">
+          <p>“The tea still gets spilled. Now everyone knows how to catch it.”</p>
+          <cite>GDG On Campus VIT, in their feature on this project</cite>
+        </blockquote>
+        </article>
+
+        <!-- PIVOT PATH -->
+        <article class="intern" id="pivot" data-panel="pivot" aria-labelledby="pivotTitle">
+        <div class="intern-head reveal">
+          <div class="intern-id">
+            <span class="intern-mark intern-mark-b" aria-hidden="true">PP</span>
+            <div>
+              <p class="intern-co">Pivot Path</p>
+              <p class="intern-role mono">Data &amp; AI Intern · Nov 2026 → now</p>
+            </div>
+          </div>
+          <div class="intern-links">
+            <a class="link-chip link-chip-hot" href="https://document-ai-pipeline.streamlit.app" target="_blank" rel="noopener">Try the live demo <span aria-hidden="true">↗</span></a>
+            <a class="link-chip" href="https://github.com/AashmanBiyani08/Document-AI-Pipeline" target="_blank" rel="noopener">Code on GitHub <span aria-hidden="true">↗</span></a>
+            <p class="link-note mono">Free hosting: the demo naps when idle. Wake it and give it a minute.</p>
+          </div>
+        </div>
+        <h3 class="intern-title reveal" id="pivotTitle">Any PDF or photo in. <em>Text, tables and a translation out.</em></h3>
+
+        <div class="case-grid">
+          <div class="case-story">
+            <div class="story-step reveal" data-tags="automation product">
+              <span class="story-k">The brief</span>
+              <p>Take any PDF or image, pull out its text, tables and pictures, work out the language, translate it, and hand back a document that still <strong>looks like the original</strong>.</p>
+            </div>
+            <div class="story-step reveal" data-tags="product automation">
+              <span class="story-k">Sort first</span>
+              <p>Every page is sorted before anything else: text, table, scanned, mixed, image or blank. Typed pages are read straight from the PDF. Scans and photos get cleaned up, then climb an <strong>OCR ladder</strong>: Tesseract, then PaddleOCR, then TrOCR for handwriting.</p>
+            </div>
+            <div class="story-step reveal" data-tags="product automation">
+              <span class="story-k">Never guess quietly</span>
+              <p>Every line keeps a confidence score. When the ladder is still unsure, the page is <strong>flagged for a person</strong> instead of slipping through. Personal data (Aadhaar, PAN, phone, bank, e-mail) can be hidden in a copy.</p>
+            </div>
+            <div class="story-step reveal" data-tags="automation">
+              <span class="story-k">₹0 a page</span>
+              <p>Translation into 7 languages and the summaries run on two small open AI models on the laptop itself. No paid API anywhere, so the <strong class="hl-green">cost per page is ₹0</strong> and the document never leaves the machine.</p>
+            </div>
+            <ul class="stack-chips reveal" aria-label="Stack">
+              <li>Python</li><li>PyMuPDF</li><li>OpenCV</li><li>Tesseract</li><li>PaddleOCR</li><li>TrOCR</li><li>Ollama</li><li>Streamlit</li>
+            </ul>
+          </div>
+
+          <!-- PAGE ROUTER DEMO -->
+          <div class="docai card reveal" id="docai" data-tags="automation product">
+            <div class="agent-top">
+              <span class="agent-title"><span class="live-dot"></span>Page router · live demo</span>
+              <span class="agent-note">Illustrative pages. The routes are the pipeline’s real ones.</span>
+            </div>
+            <div class="agent-tabs" role="tablist" aria-label="Pick a page to send through" id="docaiTabs"></div>
+            <div class="docai-body">
+              <div class="docai-stage"><div class="docai-page" id="docaiPage" aria-hidden="true"></div></div>
+              <div class="console" aria-live="polite">
+                <ol class="pipeline" id="docaiSteps"></ol>
+                <p class="docai-out" id="docaiOut" hidden></p>
+              </div>
+            </div>
+            <div class="agent-foot">
+              <button class="btn btn-primary" id="docaiRun">Route this page <span aria-hidden="true">▸</span></button>
+              <span class="docai-foot mono">Runs on a laptop · ₹0 a page</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scorecard reveal" data-tags="product automation">
+          <p class="scorecard-h mono">Measured, not guessed: 79 test pages checked against answer keys</p>
+          <dl class="scores">
+            <div><dt>Page sorting</dt><dd>100%</dd><small>79 of 79 pages</small></div>
+            <div><dt>Text from typed PDFs</dt><dd>99.05%</dd><small>target 98%</small></div>
+            <div><dt>OCR on scans &amp; photos</dt><dd>95.45%</dd><small>target 90%</small></div>
+            <div><dt>Table cells</dt><dd>94.2%</dd><small>target 90%</small></div>
+            <div><dt>Personal data</dt><dd>18/18</dd><small>found and hidden</small></div>
+            <div class="miss"><dt>Tables inside scans</dt><dd>84.7%</dd><small>below target. <a href="https://github.com/AashmanBiyani08/Document-AI-Pipeline/blob/main/notes/results.md" target="_blank" rel="noopener">Why, and the fix ↗</a></small></div>
+          </dl>
+        </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 02 PROJECTS ============ -->
+    <section class="section section-alt" id="projects" aria-labelledby="projectsTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="sec-num">02</span>
+          <div>
+            <p class="eyebrow">Projects · don’t read about them, use them</p>
+            <h2 class="sec-title" id="projectsTitle">Three projects, <em>each one on the desk.</em></h2>
+          </div>
+        </header>
+
+        <div class="bento">
+
+          <!-- SAHI BYAAJ -->
+          <article class="build card reveal" id="sahi" data-tags="product automation" data-panel="sahi">
+            <div class="build-head">
+              <span class="tag tag-amber">ExaThon India 2026 · 3rd place · Team project</span>
+              <h3>Sahi Byaaj</h3>
+              <p>Your home-loan cheque is dated the 1st, but the bank hands it to you on the 10th. You still pay interest for those 9 days. RBI caught lenders doing this in 2024 and ordered refunds. The problem is that nobody checks the bank’s own calculator. So we built an interest audit that does, inside Exasol.</p>
+              <p class="build-proof">On a synthetic book of <b>500,003 loans</b> (11.7 million interest postings), the full audit runs inside Exasol in about 8 minutes. An independent recalculation of 3,003 random loans agrees with it <b>to the paisa</b>.</p>
+              <div class="build-links">
+                <a class="link-chip" href="https://github.com/aryankalra404/Exasol" target="_blank" rel="noopener">Code on GitHub <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <div class="calc">
+              <div class="calc-inputs">
+                <label class="field">
+                  <span class="field-top"><span>Loan amount</span><output class="mono" id="loanOut">₹50,00,000</output></span>
+                  <input type="range" id="loan" min="500000" max="10000000" step="100000" value="5000000" />
+                </label>
+                <label class="field">
+                  <span class="field-top"><span>Interest rate</span><output class="mono" id="rateOut">8.50%</output></span>
+                  <input type="range" id="rate" min="6.5" max="13" step="0.05" value="8.5" />
+                </label>
+                <div class="field">
+                  <span class="field-top"><span>Cheque dated the 1st. Handed to you on…</span><output class="mono" id="dayOut">the 10th</output></span>
+                  <div class="days" id="days" role="radiogroup" aria-label="Day the cheque was handed over"></div>
+                </div>
+              </div>
+              <div class="calc-out">
+                <span class="calc-lbl">Interest charged for money you didn’t have yet</span>
+                <span class="calc-big mono" id="overcharge">₹0</span>
+                <span class="calc-scale" id="overScale"></span>
+                <span class="calc-fine">Simplified illustration of one check Sahi Byaaj runs.</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- SEMANTIC SEARCH -->
+          <article class="build card reveal" id="nexa" data-tags="product" data-panel="nexa">
+            <div class="build-head">
+              <span class="tag tag-blue">GDG VIT · Product Manager · Jun–Aug 2026</span>
+              <h3>Semantic File Search</h3>
+              <p>Find a file by what it’s <em>about</em>, not what you named it. I set the product vision and priorities for a 7-person team (3 developers, 2 designers, 1 mentor).</p>
+              <p class="build-proof">We later grew it into <b>NexaFiles</b> at WEHack, where it won best project in its track. <a href="#hackathons" class="inline-link">See the shelf ↓</a></p>
+            </div>
+            <div class="search-demo">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input id="semInput" type="text" autocomplete="off" spellcheck="false" placeholder="Describe the file you lost…" aria-label="Describe the file you’re looking for" />
+              </div>
+              <div class="sem-chips" id="semChips"></div>
+              <div class="sem-cols">
+                <div class="sem-col">
+                  <span class="sem-col-h">Filename search</span>
+                  <ul id="semName" class="sem-list"></ul>
+                </div>
+                <div class="sem-col sem-col-hl">
+                  <span class="sem-col-h">Search by meaning</span>
+                  <ul id="semMeaning" class="sem-list"></ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KEEL -->
+          <article class="build card build-wide build-keel reveal" id="keel" data-tags="automation" data-panel="keel">
+            <div class="build-head build-head-row">
+              <div>
+                <span class="tag tag-pink">Samsung PRISM GenAI Hackathon 2026 · Team project</span>
+                <h3>Keel</h3>
+                <p>Most voice assistants act on the first thing they hear. Say “book a technician for Friday… no, Saturday morning” and Friday may already be booked, and an action that has gone out can’t be taken back. Keel sits between a voice agent’s model and its tools. The model can plan as early as it likes, but nothing runs until you’ve finished saying what you want.</p>
+                <p class="build-proof">On all 100 recordings of Full-Duplex-Bench v3, running on the same Gemini Live model the benchmark’s paper tested, Keel answered <b>every turn</b> (the paper reports 78%) and talked over the user <b>5%</b> of the time (the paper: 19.2%).</p>
+                <div class="build-links">
+                  <a class="link-chip" href="https://drive.google.com/file/d/1iw0AbQnh6XjdW6kOBBN92SjrbucEm6BR/view?usp=sharing" target="_blank" rel="noopener">Watch the demo · 5:28 <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+              <div class="keel-art" aria-hidden="true">
+                <svg viewBox="0 0 160 120"><path class="ka-water" d="M4 98c18-6 30 6 48 0s30-6 48 0 30 6 56 0"/><path class="ka-keel" d="M76 90h12l-3 20h-6Z"/><path class="ka-hull" d="M28 76h108l-16 16H44Z"/><path class="ka-mast" d="M82 14v62"/><path class="ka-sail" d="M85 18c22 14 31 35 33 54H85Z"/><path class="ka-jib" d="M79 24c-12 14-20 31-24 48h24Z"/><path class="ka-flag" d="M82 14l13 4-13 4Z"/></svg>
+              </div>
+            </div>
+            <div class="kd" id="keelDemo">
+              <div class="kd-top">
+                <button class="btn btn-primary btn-small" id="kdPlay" type="button">Play the call <span aria-hidden="true">▸</span></button>
+                <p class="kd-said" id="kdSaid" aria-live="polite">“Book a technician for Friday… no, Saturday morning.”</p>
+              </div>
+              <div class="kd-lanes">
+                <div class="kd-lane">
+                  <span class="kd-h">Without Keel</span>
+                  <ol class="kd-calls" id="kdOff"></ol>
+                  <p class="kd-end" id="kdOffEnd"></p>
+                </div>
+                <div class="kd-lane kd-lane-on">
+                  <span class="kd-h">With Keel</span>
+                  <ol class="kd-calls" id="kdOn"></ol>
+                  <p class="kd-end" id="kdOnEnd"></p>
+                </div>
+              </div>
+              <ul class="kd-rules">
+                <li><b>Held</b> until you’ve finished</li>
+                <li><b>Dropped</b> if you take it back</li>
+                <li><b>Run once</b> nothing happens twice</li>
+                <li><b>Truthful</b> never says “done” unless it’s confirmed</li>
+              </ul>
+              <p class="kd-fine">Simplified replay. In real runs a call waits until your turn has ended and 600 ms of quiet have passed.</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 HACKATHONS ============ -->
+    <section class="section" id="hackathons" aria-labelledby="hacksTitle">
+      <div class="container" data-panel="hacks">
+        <header class="section-head reveal">
+          <span class="sec-num">03</span>
+          <div>
+            <p class="eyebrow">Hackathons · the trophy shelf</p>
+            <h2 class="sec-title" id="hacksTitle">Rough ideas at 2 AM, <em>defended on stage.</em></h2>
+          </div>
+        </header>
+
+        <p class="wins-intro reveal">It started on the other side of the table: hosting DevJams with GDG, watching teams race their deadlines, and wishing we were in their seats. So we went looking for that feeling.</p>
+
+        <div class="trophies">
+          <article class="trophy tilt reveal" data-tags="product automation">
+            <div class="trophy-sheen" aria-hidden="true"></div>
+            <div class="medal medal-gold" aria-hidden="true"><span>1</span></div>
+            <p class="trophy-rank">First prize</p>
+            <h3>Exasol Hackathon</h3>
+            <p>The hack that came right after WEHack. We left with first place.</p>
+          </article>
+          <article class="trophy tilt reveal" data-tags="product automation">
+            <div class="trophy-sheen" aria-hidden="true"></div>
+            <div class="medal medal-bronze" aria-hidden="true"><span>3</span></div>
+            <p class="trophy-rank">3rd place · national</p>
+            <h3>ExaThon India 2026</h3>
+            <p>We built <b>Sahi Byaaj</b> (“correct interest”), an audit that rechecks every interest charge on a loan book and shows exactly who was overcharged. <a href="#sahi" class="inline-link">Try it ↑</a></p>
+          </article>
+          <article class="trophy tilt reveal" data-tags="product">
+            <div class="trophy-sheen" aria-hidden="true"></div>
+            <div class="medal medal-star" aria-hidden="true"><span>★</span></div>
+            <p class="trophy-rank">Best project in track</p>
+            <h3>WEHack</h3>
+            <p>Our project <b>NexaFiles</b>, an expanded version of our semantic file search, took the best project award in its track. <a href="#nexa" class="inline-link">Try the search ↑</a></p>
+          </article>
+          <article class="trophy tilt reveal" data-tags="product">
+            <div class="trophy-sheen" aria-hidden="true"></div>
+            <div class="medal medal-rocket" aria-hidden="true"><span>↗</span></div>
+            <p class="trophy-rank">Selected · in progress</p>
+            <h3>PUSHPAK Grand Challenge</h3>
+            <p>Selected for the next stage of the PUSHPAK Grand Challenge at Techfest, IIT Bombay. This one is still being written.</p>
+          </article>
+        </div>
+
+        <p class="team-credit reveal">Built with <span>Param Vansh Singh</span>, <span>Harshit Aryan</span>, <span>Aryan Kalra</span>, <span>Hamsika Gokavarapu</span> and <span>Varada Nair</span>. The people matter more than the results.</p>
+      </div>
+    </section>
+
+    <!-- ============ 04 GDG · COMMUNITY & WRITING ============ -->
+    <section class="section section-alt" id="community" aria-labelledby="communityTitle">
+      <div class="container" data-panel="gdg">
+        <header class="section-head reveal">
+          <span class="sec-num">04</span>
+          <div>
+            <p class="eyebrow">GDG On Campus VIT · community &amp; writing</p>
+            <h2 class="sec-title" id="communityTitle">The other side <em>of the table.</em></h2>
+          </div>
+        </header>
+
+        <article class="gdg card reveal">
+          <div class="gdg-top">
+            <span class="gdg-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <div>
+              <h3>Inner Core, GDG On Campus VIT Vellore</h3>
+              <p class="gdg-meta mono">Mar 2026 → now · 1 of 50 picked from 5,000+ applicants</p>
+            </div>
+          </div>
+          <div class="gdg-roles">
+            <div class="gdg-role" data-tags="growth">
+              <span class="gdg-k mono">01 · Sponsorships</span>
+              <p>I bring in sponsors for our events. Outreach started on Apollo, one email at a time. I moved it to <b>Clay and Lemlist</b> so we could reach companies in batches.</p>
+            </div>
+            <div class="gdg-role" data-tags="growth story">
+              <span class="gdg-k mono">02 · Events</span>
+              <p>I help manage the chapter’s events, including <b>DevJams</b> and <b>Women Techies</b>.</p>
+            </div>
+            <div class="gdg-role" data-tags="growth story">
+              <span class="gdg-k mono">03 · Content &amp; marketing</span>
+              <p>Content and marketing for our events, and the two blogs below.</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="blogs">
+          <article class="blog card reveal" data-tags="story growth">
+            <span class="tag tag-green">Blog · GDG VIT on Medium · Oct 2026</span>
+            <h3>Dad Called Me a Failure.<br /> I Built His Replacement Instead.</h3>
+            <p class="blog-lede">“A tea business, a pile of WhatsApp shorthand, and an AI on a short leash.”</p>
+            <p>The Pushaan story, start to finish: an agent that reads messy WhatsApp orders, another that brings back customers who drifted away, and a blending system that tracks every batch. Three attempts later, something anyone on the team can use.</p>
+            <div class="blog-links">
+              <a class="link-chip link-chip-hot" href="https://medium.com/gdg-vit/dad-called-me-a-failure-i-built-his-replacement-instead-d921723630d0" target="_blank" rel="noopener">Read it on Medium <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="blog card blog-pc reveal" data-tags="story">
+            <span class="tag">Mini blog · GDG On Campus VIT · Jun 2026</span>
+            <h3>A New Era of PC</h3>
+            <p>Six words and a pair of coordinates, dropped by three tech giants at the same moment. My explainer on why on-device AI could change what a laptop is for, written so people who don’t read spec sheets still finish it.</p>
+            <div class="writing-map" aria-hidden="true">
+              <span class="wm-pin"></span>
+              <span class="wm-label mono">25.0528, 121.5990</span>
+            </div>
+            <blockquote class="writing-quote">
+              <p>“Your laptop is no longer a messenger carrying requests to distant servers. It is the destination.”</p>
+            </blockquote>
+            <div class="blog-links">
+              <a class="link-chip link-chip-hot" href="https://www.linkedin.com/feed/update/urn:li:ugcPost:7471225804312694784/" target="_blank" rel="noopener">Read it on LinkedIn <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="also-line reveal" data-tags="growth story">
+          <span class="also-k mono">Also</span>
+          <p><b>Junior Core, CodeChef-VIT</b> · Jan 2026 → · 1 of 60 picked from 4,000+ applicants. Marketing and community outreach, and the website revamp (front-end support and content editing). Our first flagship event, DevSoc, shipped a month after I joined.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 AWARDS ============ -->
+    <section class="section" id="awards" aria-labelledby="awardsTitle">
+      <div class="container" data-panel="awards">
+        <header class="section-head reveal">
+          <span class="sec-num">05</span>
+          <div>
+            <p class="eyebrow">Awards · and what each one stands for</p>
+            <h2 class="sec-title" id="awardsTitle">Four awards, <em>four skills.</em></h2>
+          </div>
+        </header>
+
+        <div class="awards">
+          <article class="award card reveal" data-tags="story">
+            <span class="award-year mono">2025</span>
+            <h3>Ignatian Award</h3>
+            <p class="award-where">St Xavier’s, Jaipur · given to 1 of 350 students a year</p>
+            <p>For all-round performance and strong moral character.</p>
+            <p class="award-skill"><span class="mono">The skill</span><b>Range.</b> Keeping studies, leadership and character strong at the same time.</p>
+          </article>
+          <article class="award card reveal" data-tags="story">
+            <span class="award-year mono">2026</span>
+            <h3>Merit Scholarship</h3>
+            <p class="award-where">VIT Vellore · 4th in my branch</p>
+            <p>9.5 GPA in my first semester. B.Tech CSE (Business Systems), CGPA 9.23, graduating 2029.</p>
+            <p class="award-skill"><span class="mono">The skill</span><b>Discipline.</b> Steady results in class while building a lot outside it.</p>
+          </article>
+          <article class="award card reveal" data-tags="story growth">
+            <span class="award-year mono">2022 – 25</span>
+            <h3>General Captain &amp; Chief Editor</h3>
+            <p class="award-where">Student Council and the school magazine</p>
+            <p>Assistant General Captain in 2024, General Captain in 2025, running large-scale student operations. Chief Editor of the school magazine three years running, owning its entire editorial cycle.</p>
+            <p class="award-skill"><span class="mono">The skill</span><b>Leadership.</b> Running big operations through people, and owning a long project from start to finish.</p>
+          </article>
+          <article class="award card reveal" data-tags="story">
+            <span class="award-year mono">2020</span>
+            <h3>English Olympiad</h3>
+            <p class="award-where">Science Olympiad Foundation (SOF) · National Rank 11</p>
+            <p>Ranked 11th in the country in SOF’s English Olympiad.</p>
+            <p class="award-skill"><span class="mono">The skill</span><b>Language.</b> The root of how I write, pitch and explain things.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 HOW I WORK ============ -->
+    <section class="section section-alt" id="how" aria-labelledby="howTitle">
+      <div class="container" data-panel="how">
+        <header class="section-head reveal">
+          <span class="sec-num">06</span>
+          <div>
+            <p class="eyebrow">Operating principles</p>
+            <h2 class="sec-title" id="howTitle">How I work, <em>in four rules.</em></h2>
+          </div>
+        </header>
+
+        <div class="principles">
+          <article class="principle reveal" data-tags="product growth">
+            <span class="p-num mono">i.</span>
+            <h3>Ask why they work that way, first.</h3>
+            <p>I’m more curious about why people work the way they do than about the code behind it. The bottleneck is usually a habit, not a missing feature.</p>
+          </article>
+          <article class="principle reveal" data-tags="product automation">
+            <span class="p-num mono">ii.</span>
+            <h3>Trust is a feature.</h3>
+            <p>Every automation I ship has a human review step. A system people don’t trust is a system nobody uses.</p>
+          </article>
+          <article class="principle reveal" data-tags="product automation">
+            <span class="p-num mono">iii.</span>
+            <h3>Own the logic. Delegate the syntax.</h3>
+            <p>I own process design, business rules and edge cases. AI-assisted development helps me ship the code faster than I could alone.</p>
+          </article>
+          <article class="principle reveal" data-tags="growth">
+            <span class="p-num mono">iv.</span>
+            <h3>Batch, don’t grind.</h3>
+            <p>For GDG sponsorships I started outreach on Apollo, then moved it to Clay and Lemlist, so we could reach companies in batches instead of one email at a time.</p>
+          </article>
+        </div>
+
+        <div class="toolbox reveal">
+          <div class="tool-group" data-tags="product">
+            <span class="tg-h">Product</span>
+            <ul><li>Process design</li><li>Edge-case logic</li><li>Product vision &amp; priorities</li><li>UX design</li><li>Problem framing</li></ul>
+          </div>
+          <div class="tool-group" data-tags="growth">
+            <span class="tg-h">Growth &amp; GTM</span>
+            <ul><li>Apollo</li><li>Clay</li><li>Lemlist</li><li>Digital campaigns</li><li>Content strategy</li><li>Sponsorships</li></ul>
+          </div>
+          <div class="tool-group" data-tags="automation">
+            <span class="tg-h">Build</span>
+            <ul><li>Make.com</li><li>Claude API</li><li>Google Sheets &amp; Drive</li><li>TallyPrime</li><li>Exasol</li><li>Python</li><li>C / C++</li></ul>
+          </div>
+          <div class="tool-group" data-tags="story">
+            <span class="tg-h">Words</span>
+            <ul><li>Writing &amp; editing</li><li>Public speaking</li><li>Anchoring</li></ul>
+          </div>
+          <p class="learning mono">Currently learning: full-stack web development with 100xDevs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="contact" id="contact" aria-labelledby="contactTitle">
+      <div class="container" data-panel="contact">
+        <p class="eyebrow reveal">07 · Let’s talk</p>
+        <h2 class="contact-title reveal" id="contactTitle">Always up for a conversation about <em>products</em>, <em>users</em>, or <em>why people do what they do.</em></h2>
+        <div class="contact-actions reveal">
+          <button class="btn btn-primary btn-lg" id="copyEmail">
+            <span>biyaniaashman@gmail.com</span><span class="copy-hint">Copy</span>
+          </button>
+          <a class="btn btn-ghost btn-lg" href="https://www.linkedin.com/in/aashman-biyani/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="clock reveal">It’s <span class="mono" id="istTime">--:--</span> in India right now. <span id="istMood"></span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> Aashman Biyani</span>
+      <span class="footer-mid">No templates. Steeped in Jaipur, brewed in Vellore.</span>
+      <button class="footer-k" data-open-palette><span class="kbd-desktop">Press <kbd>⌘</kbd> <kbd>K</kbd> to go anywhere</span><span class="kbd-mobile">Open the menu to go anywhere</span></button>
+    </div>
+  </footer>
+
+  <!-- ============ DRAWER (opens from objects on the desk) ============ -->
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div class="drawer-titles">
+        <span class="drawer-kicker mono" id="drawerKicker">On the desk</span>
+        <h2 class="drawer-title" id="drawerTitle" tabindex="-1">On the desk</h2>
+      </div>
+      <div class="drawer-nav">
+        <button class="icon-btn" id="drawerPrev" aria-label="Previous object">←</button>
+        <button class="icon-btn" id="drawerNext" aria-label="Next object">→</button>
+        <button class="icon-btn icon-btn-ink" id="drawerClose" aria-label="Back to the desk">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- ============ CHAI SCROLL CUP ============ -->
+  <button class="cup" id="cup" aria-label="Back to top">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <clipPath id="cupClip"><path d="M14 22h30l-3.2 26.5A5 5 0 0 1 35.8 53H22.2a5 5 0 0 1-5-4.5Z"/></clipPath>
+      </defs>
+      <g class="steam">
+        <path d="M24 16c-2-3 2-5 0-8"/><path d="M31 16c-2-3 2-5 0-8"/><path d="M38 16c-2-3 2-5 0-8"/>
+      </g>
+      <rect class="chai" id="chaiFill" x="10" y="53" width="40" height="40" clip-path="url(#cupClip)"/>
+      <path class="cup-body" d="M14 22h30l-3.2 26.5A5 5 0 0 1 35.8 53H22.2a5 5 0 0 1-5-4.5Z"/>
+      <path class="cup-handle" d="M43.4 27.5h3.1a5.5 5.5 0 0 1 0 11h-4.4"/>
+      <path class="cup-saucer" d="M10 57h38"/>
+    </svg>
+    <span class="cup-tip mono" id="cupTip">0% steeped</span>
+  </button>
+
+  <!-- ============ COMMAND PALETTE ============ -->
+  <div class="palette" id="palette" hidden>
+    <div class="pal-backdrop" data-close-palette></div>
+    <div class="pal-box" role="dialog" aria-modal="true" aria-label="Command menu">
+      <div class="pal-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="palInput" type="text" autocomplete="off" spellcheck="false" placeholder="Jump anywhere or ask…" aria-label="Search commands or ask a question" aria-controls="palList" />
+        <kbd class="pal-esc">esc</kbd>
+      </div>
+      <div class="pal-main">
+        <ul id="palList" class="pal-list" role="listbox" aria-label="Results"></ul>
+        <div class="pal-answer" id="palAnswer" aria-live="polite"></div>
+      </div>
+      <div class="pal-foot mono"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+    </div>
+  </div>
+
+  <!-- ============ RECRUITER MODE ============ -->
+  <div class="recruiter" id="recruiter" hidden>
+    <div class="rec-backdrop" data-close-recruiter></div>
+    <div class="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="recTitle" tabindex="-1">
+      <div class="rec-timer" aria-hidden="true"><span id="recBar"></span></div>
+      <div class="rec-top">
+        <span class="mono rec-clock" id="recClock">0:30</span>
+        <button class="icon-btn" data-close-recruiter aria-label="Close the 30-second version">✕</button>
+      </div>
+      <header class="rec-head">
+        <h2 id="recTitle">Aashman Biyani</h2>
+        <p>Product · Growth &amp; GTM · Automation. B.Tech CSE (Business Systems), VIT Vellore, 2029. CGPA 9.23.</p>
+      </header>
+      <div class="rec-grid">
+        <div>
+          <h3>Internships</h3>
+          <div class="rec-item">
+            <b>Product &amp; Automation Intern</b> <span>Pushaan Tradelink, Jaipur · May 2026 →</span>
+            <ul>
+              <li>Replaced manual WhatsApp order-taking with an agent (Make.com, Claude API, Sheets/Drive, TallyPrime). <b>≈84.2% time saved.</b></li>
+              <li>Owned process design, business logic and edge cases. Added a GM review step.</li>
+              <li>Built a win-back agent and a real-time tea blending &amp; inventory web app.</li>
+            </ul>
+          </div>
+          <div class="rec-item">
+            <b>Data &amp; AI Intern</b> <span>Pivot Path · Nov 2026 →</span>
+            <ul>
+              <li>Document AI pipeline: sorts every page, reads scans with an OCR ladder, translates in the original layout. Runs locally, <b>₹0 a page</b>.</li>
+              <li>100% page sorting, 99.05% text accuracy, 95.45% OCR on 79 test pages.</li>
+            </ul>
+          </div>
+          <h3>Community</h3>
+          <div class="rec-item">
+            <b>Inner Core, GDG On Campus VIT</b> <span>Mar 2026 → · 1 of 50 from 5,000+</span>
+            <ul><li>Sponsorships (moved outreach from Apollo to Clay + Lemlist), DevJams and Women Techies, two blogs.</li></ul>
+          </div>
+          <div class="rec-item">
+            <b>Junior Core, CodeChef-VIT</b> <span>Jan 2026 → · 1 of 60 from 4,000+</span>
+          </div>
+        </div>
+        <div>
+          <h3>Hackathons</h3>
+          <ul class="rec-wins">
+            <li><b>1st</b> Exasol Hackathon</li>
+            <li><b>3rd</b> ExaThon India 2026: Sahi Byaaj</li>
+            <li><b>Best in track</b> WEHack: NexaFiles</li>
+            <li><b>Selected</b> PUSHPAK, Techfest IIT Bombay</li>
+          </ul>
+          <h3>Projects</h3>
+          <ul class="rec-wins">
+            <li><b>PM</b> Semantic File Search, 7-person GDG team</li>
+            <li><b>Team</b> Sahi Byaaj, loan interest audit on Exasol</li>
+            <li><b>Team</b> Keel, safe actions for voice agents · Samsung PRISM</li>
+          </ul>
+          <h3>Awards</h3>
+          <p class="rec-also">Ignatian Award (1 of 350) · Merit Scholarship, rank 4 in branch · General Captain &amp; 3-yr Chief Editor · SOF English Olympiad, National Rank 11</p>
+        </div>
+      </div>
+      <div class="rec-actions">
+        <a class="btn btn-primary" href="mailto:biyaniaashman@gmail.com">Email</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/aashman-biyani/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <button class="btn btn-quiet" data-close-recruiter>Take the full tour</button>
+      </div>
+      <p class="rec-done" id="recDone" hidden>Time’s up. Still reading? That’s a good sign. <a href="#contact" data-close-recruiter>Let’s talk →</a></p>
+    </div>
+  </div>
+
+  <!-- ============ LENS BAR (hop between matches) ============ -->
+  <div class="lens-bar" id="lensBar" role="region" aria-label="Lens: jump between matching work" hidden>
+    <span class="lb-dot" aria-hidden="true"></span>
+    <span class="lb-label" id="lensBarLabel">Product</span>
+    <span class="lb-count mono" id="lensBarCount" aria-live="polite">1 of 1</span>
+    <button class="lb-btn" id="lensPrev" aria-label="Previous match">↑</button>
+    <button class="lb-btn" id="lensNext" aria-label="Next match">↓</button>
+    <button class="lb-btn lb-close" id="lensClear" aria-label="Clear the lens">✕</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/builds.js"></script>
+  <script src="js/docai.js"></script>
+  <script type="module" src="js/world.js"></script>
+</body>
+</html>
