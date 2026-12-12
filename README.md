@@ -56,6 +56,7 @@ From the working folder, `python3 .claude/deploy.py "what changed"` publishes an
 | `js/scroll.js` | Motion on the way down: the room tips back as you leave it, headlines rise word by word, section numbers land like a block-print stamp, cards settle in, a highlighter sweeps over the proof. Styles at the end of `css/style.css`. |
 | `js/talk.js` | "Talk to the desk": say or type what you want and the desk does it, on Keel's rules (held until you finish, dropped if you take it back, runs once, says "done" only after checking). |
 | `js/world/room.js`, `props.js`, `tex.js` | Room and shelf, desk objects, and every texture and screen (all drawn in code, no image files). |
+| `js/vendor/` | Three.js r170 (MIT) and the two add-ons the room uses (`RoundedBoxGeometry`, `RoomEnvironment`), served from this site. The only edit: the add-ons import `./three.module.min.js` instead of the bare name `three`. |
 | `assets/` | Favicon and share image (`og.jpg`, 1200×630, captured from the site at night). The résumé download is off the live site until the new PDF is in. |
 
 ## Editing content
@@ -71,7 +72,10 @@ From the working folder, `python3 .claude/deploy.py "what changed"` publishes an
 
 ## Notes
 
-- Three.js 0.170 loads from the jsDelivr CDN at runtime. If WebGL or the CDN is unavailable, the page shows the 2D version automatically.
+- Three.js 0.170 is served from this site (`js/vendor/`), not a CDN, so a blocked or slow CDN on a phone network can't stop the room loading. The files match the official 0.170.0 release byte for byte (apart from the one import line in the two add-ons). If a browser has no WebGL2, or the 3D can't start, the page shows the 2D version automatically.
+- Phones and tablets (any touch screen, any screen 760px or narrower, or a 4-core-or-less device) get a lighter room: sharpness capped at 1.5×, cheaper shadows, about 30 frames a second when nothing is moving, and sharpness stepped down further if frames start to drop. The room stops drawing once it's scrolled away. If the phone's graphics reset (iOS and Android both do this under memory pressure), the room rebuilds itself; it only switches to the 2D version if the graphics don't come back within 5 seconds.
+- Zoom on phones: pinch-zoom works everywhere, including over the room. A quick double tap on a button doesn't zoom the page, and every text box is at least 16px so iPhones don't zoom in when you type. The phone drawer covers two thirds of the screen, leaving room above it for the object the camera flies to. Held sideways, the hero grows to fit its words and the drawer opens as a side panel. The layout fits screens from 280px wide (folded phones' cover screens) up, and keeps clear of the notch and home bar.
+- Email, LinkedIn and GitHub sit right under the name (a tap on the email copies it); the full "Let's talk" section stays at the end of the page.
 - People who ask their system for reduced motion get a still room, no animated reveals and none of the scroll motion.
 - The cards settling in and the hero text leaving use CSS scroll-driven animations (Chrome and Edge 115+, Safari 26+). Browsers without them skip just those two effects.
 - "Talk to the desk" uses the browser's own speech-to-text (the Web Speech API). Chrome sends the audio to Google to do that; the site itself stores nothing. Where a browser can't listen (Firefox, for now), people type or play an example instead.

@@ -34,7 +34,11 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <!-- the desk's 3D library lives on this site (js/vendor), so no outside CDN can stop it loading; fetch it early -->
+  <link rel="modulepreload" href="js/vendor/three.module.min.js" />
+  <link rel="modulepreload" href="js/world/tex.js" />
+  <link rel="modulepreload" href="js/world/room.js" />
+  <link rel="modulepreload" href="js/world/props.js" />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <script>
@@ -45,14 +49,6 @@
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     })();
-  </script>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
   </script>
 </head>
 <body>
@@ -112,6 +108,14 @@
           <div class="hero-ctas reveal">
             <button class="btn btn-primary btn-tour" id="exploreBtn">Take the desk tour <span aria-hidden="true">→</span></button>
             <button class="btn btn-ghost btn-talk" type="button" data-open-talk><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>Talk to the desk</button>
+          </div>
+          <!-- contact up front, so nobody has to scroll to the end to reach me. Icons: Feather (MIT licence, © Cole Bemis) -->
+          <div class="hero-contact reveal" role="group" aria-label="Contact">
+            <button class="link-chip hc-email" type="button" data-copy-email aria-label="Copy my email address, biyaniaashman@gmail.com">
+              <svg class="hc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>biyaniaashman@gmail.com<span class="hc-copy" aria-hidden="true">Copy</span>
+            </button>
+            <a class="link-chip" href="https://www.linkedin.com/in/aashman-biyani/" target="_blank" rel="noopener"><svg class="hc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn <span aria-hidden="true">↗</span></a>
+            <a class="link-chip" href="https://github.com/AashmanBiyani08" target="_blank" rel="noopener"><svg class="hc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub <span aria-hidden="true">↗</span></a>
           </div>
           <p class="world-hint mono reveal" id="worldHint">
             <span class="hint-3d"><span class="hint-mouse">Drag to look around · Click anything on the desk</span><span class="hint-touch">Tap anything on the desk · Swipe sideways to turn</span></span>

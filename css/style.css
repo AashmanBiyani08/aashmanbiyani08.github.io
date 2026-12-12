@@ -87,6 +87,8 @@ body {
   overflow-x: clip;
   transition: background-color .6s var(--ease), color .6s var(--ease);
 }
+/* iPhones before iOS 16 don't know clip: hidden does the same job there, so the page never slides sideways */
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
 body::after {
   content: "";
   position: fixed;
@@ -102,6 +104,8 @@ body::after {
 img, svg, canvas { display: block; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
+/* phones: a quick second tap on a button or link must not zoom the page (pinching still zooms everywhere) */
+a, button, input, label, select, textarea, [role="button"], [role="radio"], [role="tab"] { touch-action: manipulation; }
 p { margin: 0 0 1em; }
 h1, h2, h3 { margin: 0; font-weight: 400; }
 kbd {
@@ -122,12 +126,14 @@ kbd {
 }
 .skip:focus { top: 12px; }
 
+/* --safe-x: the notch / rounded corners of a phone held sideways (0 everywhere else) */
+:root { --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 .container {
-  width: min(1200px, 100% - 48px);
+  width: min(1200px, 100% - 48px - 2 * var(--safe-x));
   margin-inline: auto;
   container-type: inline-size;
 }
-@media (max-width: 560px) { .container { width: calc(100% - 32px); } }
+@media (max-width: 560px) { .container { width: calc(100% - 32px - 2 * var(--safe-x)); } }
 
 .eyebrow {
   font: 500 12px/1.4 var(--mono);
@@ -189,7 +195,7 @@ kbd {
 }
 .nav-inner {
   height: 100%;
-  width: min(1280px, 100% - 32px);
+  width: min(1280px, 100% - 32px - 2 * var(--safe-x));
   margin: auto;
   display: flex; align-items: center; gap: 20px;
 }
@@ -230,7 +236,7 @@ kbd {
   transition: background-color .25s;
 }
 .pill-btn:hover { background: var(--pink); color: #fff; }
-.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 35%, transparent); }
+.pill-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 35%, transparent); }
 @media (max-width: 980px) {
   .nav-links { display: none; }
   .nav-actions { margin-left: auto; }
@@ -266,7 +272,8 @@ kbd {
 .world-stage { position: absolute; inset: 0; z-index: 0; }
 #worldCanvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  touch-action: pan-y;
+  /* one finger: up and down scrolls the page, sideways turns the room. Two fingers pinch-zoom as anywhere else */
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
   opacity: 0;
   transition: opacity 1s var(--ease);
@@ -324,6 +331,13 @@ html.drawer-open .world-copy-inner { opacity: 0; transform: translateX(-24px); p
 }
 .world-hint a { color: var(--ink-2); text-decoration: none; border-bottom: 1px dashed var(--line); }
 .world-hint a:hover { color: var(--pink); border-color: var(--pink); }
+
+/* contact, right under the name: email (a tap copies it), LinkedIn, GitHub */
+.hero-contact { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.hero-contact .link-chip { cursor: pointer; }
+.hc-ico { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-contact .hc-copy { font: 500 10.5px/1 var(--mono); padding: 4px 7px; margin-left: 2px; border-radius: 999px; background: var(--line-2); }
+.hc-email:hover .hc-copy { color: var(--ink); }
 
 /* loader */
 .world-loader {
@@ -439,7 +453,7 @@ html.drawer-open .world-copy-inner { opacity: 0; transform: translateX(-24px); p
    ========================================================= */
 .drawer {
   position: fixed; z-index: 60;
-  top: calc(var(--nav-h) + 6px); right: 14px; bottom: 14px;
+  top: calc(var(--nav-h) + 6px); right: calc(14px + env(safe-area-inset-right, 0px)); bottom: 14px;
   width: clamp(400px, 47vw, 780px);
   background: var(--paper);
   border: 1px solid var(--line);
@@ -475,14 +489,14 @@ html.drawer-open .world-copy-inner { opacity: 0; transform: translateX(-24px); p
 @media (max-width: 760px) {
   .drawer {
     top: auto; left: 0; right: 0; bottom: 0;
-    width: auto; height: 76svh;
+    width: auto; height: 66svh; /* leaves room above to see the object the camera flew to */
     border-radius: 22px 22px 0 0;
     border-bottom: 0;
     transform: translateY(105%);
   }
   .drawer-head { padding: 12px 12px 12px 18px; }
   .drawer-title { font-size: 21px; }
-  .drawer-body { padding: 20px 16px 40px; }
+  .drawer-body { padding: 20px 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* =========================================================
@@ -565,7 +579,7 @@ body.lens-on .trophy.lens-match { box-shadow: 0 0 0 2px var(--pink), var(--shado
 .lb-btn:hover { background: var(--pink); color: #fff; }
 .lb-close { margin-left: 2px; }
 body.lens-bar-on .cup { opacity: 0; pointer-events: none; }
-body.lens-bar-on .toast { bottom: 88px; }
+body.lens-bar-on .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 html.drawer-open .lens-bar, html.modal-open .lens-bar { display: none; }
 
 /* ---------- 01 internships ---------- */
@@ -717,6 +731,12 @@ html.drawer-open .lens-bar, html.modal-open .lens-bar { display: none; }
   animation: stamp .55s var(--ease-spring);
 }
 .ledger li.ledger-empty { background: transparent; color: var(--ink-3); padding-left: 0; animation: none; }
+/* narrow cards: the approved-orders strip gets its own line under the button instead of an 80px sliver */
+@container (max-width: 560px) {
+  .ledger { flex-basis: 100%; }
+  /* older orders fade out at the edge rather than being sliced off */
+  .ledger ol { flex: 1; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+}
 @keyframes stamp { 0% { transform: scale(1.6) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* systems */
@@ -729,7 +749,7 @@ html.drawer-open .lens-bar, html.modal-open .lens-bar { display: none; }
 .sys p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
 .blend { margin-top: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--card-2); }
 .blend-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; margin-bottom: 12px; }
-.blend-id { font-size: 11.5px; color: var(--ink-3); }
+.blend-id { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
 .lot { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 12.5px; margin-bottom: 10px; }
 .lot-name b { font-weight: 600; }
 .lot-name span { font: 500 11px var(--mono); color: var(--ink-3); margin-left: 6px; }
@@ -887,7 +907,8 @@ html.drawer-open .lens-bar, html.modal-open .lens-bar { display: none; }
 
 /* ---------- 02 projects ---------- */
 .bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
-@container (max-width: 900px) { .bento { grid-template-columns: 1fr; } }
+/* one column: minmax(0, …) lets a card shrink below its widest line, or the narrowest phones (280–300px) zoom the whole page out */
+@container (max-width: 900px) { .bento { grid-template-columns: minmax(0, 1fr); } }
 .build { padding: clamp(20px, 2.4vw, 30px); display: flex; flex-direction: column; gap: 22px; }
 .build-wide { grid-column: 1 / -1; }
 .build-head h3 { font: 400 clamp(32px, 3.2vw, 42px)/1.05 var(--serif); margin: 14px 0 10px; }
@@ -1172,7 +1193,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* ---------- chai cup ---------- */
 .cup {
-  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 40;
   width: 56px; height: 56px; padding: 0;
   border-radius: 50%; border: 1px solid var(--line);
   background: var(--card); box-shadow: var(--shadow);
@@ -1200,7 +1221,7 @@ html.drawer-open .cup { opacity: 0; pointer-events: none; }
    and comes back when you scroll up (or reach the end). ui.js toggles .tuck */
 .cup.tuck { opacity: 0; transform: translateY(14px) scale(.92); pointer-events: none; }
 @media (max-width: 760px) {
-  .cup { width: 48px; height: 48px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .cup { width: 48px; height: 48px; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   .cup svg { width: 32px; height: 32px; }
 }
 
@@ -1236,7 +1257,7 @@ html.drawer-open .cup { opacity: 0; pointer-events: none; }
 .pal-foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--line-2); font-size: 11px; color: var(--ink-3); }
 
 /* ---------- recruiter ---------- */
-.recruiter { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px; }
+.recruiter { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px max(20px, var(--safe-x)); }
 .recruiter[hidden] { display: none; }
 .rec-backdrop { position: absolute; inset: 0; background: rgba(20, 17, 12, .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadeIn .25s ease; }
 .rec-sheet {
@@ -1271,7 +1292,7 @@ html.drawer-open .cup { opacity: 0; pointer-events: none; }
 
 /* ---------- toast ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: 28px; z-index: 99;
+  position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); z-index: 99;
   transform: translate(-50%, 20px);
   padding: 11px 18px; border-radius: 999px;
   background: var(--ink); color: var(--paper);
@@ -1305,6 +1326,7 @@ main > section[id], [data-panel], .build, .intern { scroll-margin-top: calc(var(
 
 /* headlines rise out of a mask, word by word */
 .motion .split .w { display: inline-block; clip-path: inset(-.4em -.3em -.26em -.3em); }
+.w-glue { white-space: nowrap; }
 .motion .split .wi { display: inline-block; transform: translateY(135%); transition: transform 1s var(--ease); transition-delay: calc(var(--i, 0) * 42ms + 90ms); }
 .motion .in .split .wi, .motion .split.in .wi, .drawer .split .wi { transform: none; }
 
@@ -1356,7 +1378,7 @@ main > section[id], [data-panel], .build, .intern { scroll-margin-top: calc(var(
 .btn-talk svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .talk {
   position: fixed; z-index: 61;
-  left: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  left: calc(22px + env(safe-area-inset-left, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   width: min(392px, calc(100vw - 24px));
   max-height: calc(100vh - var(--nav-h) - 40px); overflow: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 12px;
@@ -1437,3 +1459,49 @@ html.talk-open .lens-bar { display: none; }
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
 }
 .kd-live button:hover { color: var(--pink-2); }
+
+/* =========================================================
+   PHONES & TABLETS: zoom, smoothness, sideways
+   ========================================================= */
+@media (pointer: coarse), (max-width: 760px) {
+  /* iPhones zoom into any text box set under 16px, and stay zoomed after */
+  .search-box input, .talk-type input { font-size: 16px; }
+  /* the paper grain is a full-screen blended layer, redrawn on every scroll frame: skip it here */
+  body::after { display: none; }
+}
+@supports (animation-timeline: view()) {
+  /* cards still rise into place as you scroll, but flat: no 3D tilt for a phone to composite */
+  @media (pointer: coarse), (max-width: 760px) {
+    .motion :is(.systems, .bento, .blogs, .awards) { perspective: none; }
+    :where(.motion) :where(body:not(.lens-on)) :where(.systems, .bento, .blogs, .awards) > :where(.card) { animation-name: settleFlat; }
+  }
+}
+@keyframes settleFlat { from { translate: 0 40px; scale: .97; } to { translate: 0 0; scale: 1; } }
+/* the narrowest phones (320px and below, e.g. a folded phone's cover screen): every row stays on the screen */
+@media (max-width: 340px) {
+  .nav-inner { gap: 10px; }
+  .nav-actions { gap: 6px; }
+  .pill-btn { padding: 0 11px; gap: 6px; line-height: 1.1; text-align: left; }
+  .hero-contact .link-chip { padding: 0 12px; }
+  .hero-contact .hc-email .hc-ico { display: none; }
+  .contact-actions .btn-lg { height: 52px; padding: 0 16px; font-size: 14px; gap: 8px; }
+}
+/* phones held sideways, wide ones (most phones): the hero grows with its words instead of a 660px-tall frame on a ~400px screen */
+@media (min-width: 761px) and (max-height: 560px) {
+  .world { height: auto; min-height: 100svh; max-height: none; }
+  .world-copy { height: auto; justify-content: flex-start; padding-top: calc(var(--nav-h) + 8px); padding-bottom: 36px; }
+  .hero-title { margin: 4px 0 12px; }
+  .hero-name { font-size: clamp(44px, 6.4vw, 64px); margin-bottom: 12px; }
+  .hero-sub { font-size: 15.5px; margin-bottom: 16px; }
+  .world-hint { margin-top: 14px; }
+}
+/* phones held sideways, narrow ones (iPhone SE size): the drawer comes in from the right, so the object stays in view */
+@media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {
+  .drawer {
+    top: calc(var(--nav-h) + 6px); left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: 10px;
+    width: min(58vw, 440px); height: auto;
+    border-radius: 20px; border-bottom: 1px solid var(--line);
+    transform: translateX(calc(100% + 40px));
+  }
+  .drawer-body { padding: 18px 18px calc(32px + env(safe-area-inset-bottom, 0px)); }
+}

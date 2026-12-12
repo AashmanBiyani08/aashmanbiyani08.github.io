@@ -17,10 +17,15 @@ function fallback(err) {
   topEl && topEl.classList.add('is-fallback');
 }
 
+// three r170 needs WebGL2, so check for it before downloading anything
 function webglOK() {
   try {
-    const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return false;
+    // hand the test context straight back: phones only allow a few at a time
+    const x = gl.getExtension('WEBGL_lose_context');
+    if (x) x.loseContext();
+    return true;
   } catch (e) { return false; }
 }
 
@@ -53,11 +58,12 @@ const FOCUS = {
 
 async function boot() {
   if (!canvas || !stage) return;
-  if (!webglOK()) throw new Error('WebGL unavailable');
+  if (!webglOK()) throw new Error('WebGL2 unavailable');
+  // served from this site (js/vendor), not a CDN: some phone networks block or crawl on CDNs
   const [THREE, rb, re, T, R, P] = await Promise.all([
-    import('three'),
-    import('three/addons/geometries/RoundedBoxGeometry.js'),
-    import('three/addons/environments/RoomEnvironment.js'),
+    import('./vendor/three.module.min.js'),
+    import('./vendor/RoundedBoxGeometry.js'),
+    import('./vendor/RoomEnvironment.js'),
     import('./world/tex.js'),
     import('./world/room.js'),
     import('./world/props.js')
@@ -69,26 +75,47 @@ boot().catch(fallback);
 
 function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
   const reduce = !!AB.reduceMotion;
-  const low = window.innerWidth <= 760 || (navigator.hardwareConcurrency || 8) <= 4;
+  // phones and tablets (either way up), small windows and weak CPUs get the lighter desk
+  const low = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760 || (navigator.hardwareConcurrency || 8) <= 4;
+  // on those, the desk draws at 30 fps while nothing moves (smoother scrolling, cooler battery);
+  // a touch, a scroll or a camera move brings back every frame for a moment
+  let busyUntil = 0;
+  const wake = (ms = 1600) => { busyUntil = Math.max(busyUntil, performance.now() + ms); };
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const easeOutBack = (t) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   /* ---------- renderer & scene ---------- */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.5 : 2));
+  // some phone GPUs turn down antialiasing or the high-power hint, so try once more without them
+  let renderer;
+  for (const o of [{ antialias: true, powerPreference: low ? 'default' : 'high-performance' }, { antialias: false, powerPreference: 'default' }]) {
+    try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, ...o }); break; } catch (e) { if (!o.antialias) throw e; }
+  }
+  // pixel density: capped on phones, and lowered further if frames come slowly (adapt() below)
+  let dpr = Math.min(window.devicePixelRatio || 1, low ? 1.5 : 2);
+  renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // the room's soft reflections; rebuilt if a phone drops the GPU context and hands it back
+  let envRT = null;
+  function setEnv() {
+    const pm = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    if (envRT) envRT.dispose();
+    envRT = pm.fromScene(room, 0.04);
+    scene.environment = envRT.texture;
+    room.dispose();
+    pm.dispose();
+  }
+  setEnv();
   scene.environmentIntensity = 0.6;
 
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -208,8 +235,10 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     const nav = 64;
     const open = !!(AB.panel && AB.panel.isOpen && AB.panel.isOpen());
     const mobile = vw <= 760;
+    // the drawer is a full-width bottom sheet on phones, and a side panel on wider or sideways screens
+    const sheet = drawerEl.offsetWidth >= vw - 2;
     let R;
-    if (open && mobile) {
+    if (open && sheet) {
       R = { x: 0, y: nav - r.top, w: Wc, h: vh - drawerEl.offsetHeight - nav };
     } else if (open) {
       R = { x: -r.left + 8, y: nav + 8 - r.top, w: vw - 14 - drawerEl.offsetWidth - 24, h: vh - nav - 30 };
@@ -239,6 +268,7 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     camera.aspect = Wc / Hc;
     camera.updateProjectionMatrix();
     rectDirty = true;
+    wake();
   }
   resize();
   rect = freeRect();
@@ -443,6 +473,7 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
   canvas.addEventListener('pointerdown', (e) => {
     down = { x: e.clientX, y: e.clientY, t: performance.now(), az: drag.az, el: drag.el, id: e.pointerId, moved: false };
     lastInput = performance.now();
+    wake();
   });
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') {
@@ -461,6 +492,7 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
         drag.el = down.el + dy * 0.003;
         clampDrag();
         lastInput = performance.now();
+        wake();
       }
     }
     if (e.target === canvas) { setNdc(e); pointerInside = true; pointerDirty = true; }
@@ -556,7 +588,10 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     drag.az = 0;
     drag.el = 0;
     rectDirty = true;
+    wake(2600); // the camera flies to the object: every frame for that
   });
+  // scrolling moves the camera too (it rises as the room leaves), so draw every frame meanwhile
+  window.addEventListener('scroll', () => { if (visible) wake(600); }, { passive: true });
 
   /* ---------- loop ---------- */
   const clock = new THREE.Clock();
@@ -564,11 +599,34 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
   const objs = Object.values(W.objects);
   if (!reduce) objs.forEach((o) => o.group.scale.setScalar(0.0001));
 
+  // If frames still come slowly, draw fewer pixels: a quarter step at a time, never below 1×,
+  // never back up (so it can't flicker between the two)
+  const perf = { s: 0, n: 0, hold: 0 };
+  function adapt(gap) {
+    if (dpr <= 1 || introT < 3 || performance.now() < perf.hold) return;
+    perf.s += gap;
+    perf.n++;
+    if (perf.s < 2) return;
+    const slow = perf.s / perf.n > 1 / 42;
+    perf.s = 0;
+    perf.n = 0;
+    if (!slow) return;
+    dpr = Math.max(1, dpr - 0.25);
+    renderer.setPixelRatio(dpr);
+    perf.hold = performance.now() + 1500;
+  }
+
+  let lastTick = 0, lastDraw = 0;
   function frame() {
+    const now = performance.now();
+    const gap = (now - lastTick) / 1000;
+    lastTick = now;
+    if (gap > 0 && gap < 0.25) adapt(gap);
+    if (low && now - lastDraw < 30 && now > busyUntil && introT >= 2.6 && mix === mixTarget) return;
+    lastDraw = now;
     // capped so a returning tab doesn't jump, but loose enough that slow devices still finish the intro
     const dt = Math.min(0.1, clock.getDelta());
     t += dt;
-    const now = performance.now();
     const intro = introT < 2.6;
     introT += dt;
 
@@ -614,40 +672,73 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     updateBubbles(dt);
     syncCalc(dt);
 
-    if (!reduce && now - laptopLast > 110) drawLaptop(now);
+    // the laptop screen is a canvas re-sent to the GPU each time: half as often on phones, where it's tiny anyway
+    if (!reduce && now - laptopLast > (low ? 220 : 110)) drawLaptop(now);
 
     if (shadowFrames > 0) { renderer.shadowMap.needsUpdate = true; shadowFrames--; }
     renderer.render(scene, camera);
     updatePins();
   }
 
-  let visible = true, running = false;
+  let visible = true, running = false, lost = false, started = false;
   function setLoop() {
-    const want = visible && !document.hidden;
+    const want = started && visible && !document.hidden && !lost;
     if (want && !running) { clock.getDelta(); renderer.setAnimationLoop(frame); running = true; }
     else if (!want && running) { renderer.setAnimationLoop(null); running = false; }
   }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; setLoop(); }, { threshold: 0 }).observe(topEl);
+    // stop drawing once the room has (almost) scrolled away
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting && e.intersectionRatio >= 0.05; setLoop(); }, { threshold: [0, 0.05, 0.1] }).observe(topEl);
   }
   document.addEventListener('visibilitychange', setLoop);
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize', resize);
 
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    renderer.setAnimationLoop(null);
-    running = false;
+  // Phones drop the GPU context when memory runs low or the tab sleeps, and usually hand it back.
+  // Meanwhile the loader shows; only if it never comes back does the page switch to the classic view.
+  let lostTimer = 0;
+  function giveUp() {
+    if (!lost) return;
     if (AB.world) AB.world.ready = false;
-    topEl.classList.remove('ready', 'pins-on');
     topEl.classList.add('is-fallback');
+  }
+  function armGiveUp() {
+    clearTimeout(lostTimer);
+    if (lost && !document.hidden) lostTimer = setTimeout(giveUp, 5000);
+  }
+  document.addEventListener('visibilitychange', armGiveUp);
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); // without this the browser never offers the context back
+    lost = true;
+    setLoop();
+    topEl.classList.remove('ready', 'pins-on');
+    armGiveUp();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    // three.js has already rebuilt its own GL state; refill what lived only on the GPU
+    lost = false;
+    clearTimeout(lostTimer);
+    setEnv();
+    shadowFrames = 3;
+    drawPhone();
+    drawLaptop(performance.now());
+    perf.hold = performance.now() + 3000;
+    if (AB.world) AB.world.ready = true;
+    topEl.classList.remove('is-fallback');
+    topEl.classList.add('ready', 'pins-on');
+    setLoop();
   });
 
   /* ---------- go ---------- */
-  renderer.compile(scene, camera);
-  AB.world = { ready: true, scene, camera, renderer, objects: W.objects };
-  topEl.classList.remove('is-fallback');
-  topEl.classList.add('ready');
-  setTimeout(() => topEl.classList.add('pins-on'), reduce ? 0 : 1700);
-  setLoop();
+  function go() {
+    started = true;
+    AB.world = { ready: true, scene, camera, renderer, objects: W.objects };
+    topEl.classList.remove('is-fallback');
+    topEl.classList.add('ready');
+    setTimeout(() => topEl.classList.add('pins-on'), reduce ? 0 : 1700);
+    setLoop();
+  }
+  // compile the shaders off the main thread where the browser can (a phone can otherwise freeze for a second)
+  Promise.resolve(renderer.compileAsync ? renderer.compileAsync(scene, camera) : renderer.compile(scene, camera))
+    .catch(() => {}).then(go);
 }

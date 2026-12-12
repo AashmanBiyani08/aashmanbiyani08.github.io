@@ -135,13 +135,17 @@
     try {
       await navigator.clipboard.writeText(EMAIL);
       toast('Email copied. Talk soon.');
-      const hint = $('#copyEmail .copy-hint');
-      if (hint) { hint.textContent = 'Copied'; setTimeout(() => { hint.textContent = 'Copy'; }, 2200); }
+      // both copy buttons (top of the page and the end) say so for a moment
+      $$('#copyEmail .copy-hint, [data-copy-email] .hc-copy').forEach((hint) => {
+        hint.textContent = 'Copied';
+        setTimeout(() => { hint.textContent = 'Copy'; }, 2200);
+      });
     } catch (err) {
       window.location.href = 'mailto:' + EMAIL;
     }
   }
   $('#copyEmail')?.addEventListener('click', copyEmail);
+  $$('[data-copy-email]').forEach((b) => b.addEventListener('click', copyEmail));
 
   /* ---------- recruiter mode: the 30-second version ---------- */
   const rec = $('#recruiter');
@@ -223,6 +227,7 @@
     { group: 'Do', ico: '⏱', label: 'Read the 30-second version', run: openRecruiter, kw: 'recruiter summary tldr quick overview' },
     { group: 'Do', ico: '@', label: 'Copy email address', run: copyEmail, kw: 'email mail contact gmail' },
     { group: 'Do', ico: 'in', label: 'Open LinkedIn', run: () => window.open('https://www.linkedin.com/in/aashman-biyani/', '_blank', 'noopener'), kw: 'linkedin profile social connect' },
+    { group: 'Do', ico: '↗', label: 'Open GitHub', run: openUrl('https://github.com/AashmanBiyani08'), kw: 'github code repos repositories profile' },
     { group: 'Do', ico: '☾', label: 'Toggle night shift', run: () => AB.toggleTheme(), kw: 'dark mode light theme night lamp' },
     { group: 'Lens', ico: '◐', label: 'Show me product work', run: lensCmd('product'), kw: 'lens filter pm product manager' },
     { group: 'Lens', ico: '◐', label: 'Show me growth & GTM work', run: lensCmd('growth'), kw: 'lens filter marketing gtm outreach sales' },

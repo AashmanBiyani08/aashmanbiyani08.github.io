@@ -53,6 +53,26 @@
       });
     };
     walk(el);
+    // pieces with no space between them ("<em>users</em>," → the word and its comma) stay on one line,
+    // or a narrow phone can start a line with the comma
+    const glue = (parent) => {
+      let run = [];
+      const flush = () => {
+        if (run.length > 1) {
+          const g = document.createElement('span');
+          g.className = 'w-glue';
+          run[0].before(g);
+          run.forEach((n) => g.appendChild(n));
+        }
+        run = [];
+      };
+      Array.from(parent.childNodes).forEach((n) => {
+        if (n.nodeType === Node.ELEMENT_NODE && n.tagName !== 'BR') { run.push(n); if (!n.classList.contains('w')) glue(n); }
+        else flush();
+      });
+      flush();
+    };
+    glue(el);
     el.classList.add('split');
   }
   $$('.sec-title, .lens-title, .contact-title').forEach(split);
