@@ -292,12 +292,15 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
       const baseAz = HOME.az + drag.az;
       const baseEl = HOME.el + drag.el;
       const fit = fitHome(baseAz, baseEl, rect);
+      // leaving the desk: as the page scrolls on, the camera rises, steps back and lets the room linger
+      // (scroll.js sets AB.heroScroll from 0 at the top to 1 once the room has scrolled away)
+      const leave = reduce ? 0 : AB.heroScroll || 0;
       tgt = HOME.target;
-      az = baseAz + (reduce ? 0 : par.x * 0.05 + Math.sin(t * 0.21) * 0.012);
-      el = baseEl + (reduce ? 0 : par.y * 0.03);
-      dist = fit.dist;
+      az = baseAz + (reduce ? 0 : par.x * 0.05 + Math.sin(t * 0.21) * 0.012) - leave * 0.12;
+      el = baseEl + (reduce ? 0 : par.y * 0.03) + leave * 0.3;
+      dist = fit.dist * (1 + leave * 0.22);
       px = fit.px;
-      py = fit.py;
+      py = fit.py + leave * rect.h * 0.16;
     }
     const k = reduce ? 1 : 1 - Math.exp(-dt * (intro ? 1.5 : 3.2));
     rig.target.lerp(tgt, k);

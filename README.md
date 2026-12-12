@@ -53,6 +53,8 @@ From the working folder, `python3 .claude/deploy.py "what changed"` publishes an
 | `js/docai.js` | The page router demo for the Document AI pipeline. |
 | `js/builds.js` | The Sahi Byaaj interest check and the search-by-meaning demo. |
 | `js/world.js` | The 3D room: renderer, camera moves, lighting, day and night, pins, the order bubbles. |
+| `js/scroll.js` | Motion on the way down: the room tips back as you leave it, headlines rise word by word, section numbers land like a block-print stamp, cards settle in, a highlighter sweeps over the proof. Styles at the end of `css/style.css`. |
+| `js/talk.js` | "Talk to the desk": say or type what you want and the desk does it, on Keel's rules (held until you finish, dropped if you take it back, runs once, says "done" only after checking). |
 | `js/world/room.js`, `props.js`, `tex.js` | Room and shelf, desk objects, and every texture and screen (all drawn in code, no image files). |
 | `assets/` | Favicon and share image (`og.jpg`, 1200×630, captured from the site at night). The résumé download is off the live site until the new PDF is in. |
 
@@ -64,11 +66,14 @@ From the working folder, `python3 .claude/deploy.py "what changed"` publishes an
 - What each lens says and where it walks people: `LENS` in `js/main.js`, plus the `data-tags` on each block in `index.html`.
 - Messages on the 3D phone: `MSGS` in `js/world.js`.
 - The camera framing for each object: `FOCUS` in `js/world.js`.
+- What "Talk to the desk" understands: `NAMES` (desk objects) and `ACTS` (tour, lights, the 30-second version) in `js/talk.js`. Questions that aren't about the desk get answered from `FAQ` in `js/ui.js`.
 - The awards print on the wall and the laptop screen: `awards()` and `docScreen()` in `js/world/tex.js`.
 
 ## Notes
 
 - Three.js 0.170 loads from the jsDelivr CDN at runtime. If WebGL or the CDN is unavailable, the page shows the 2D version automatically.
-- People who ask their system for reduced motion get a still room and no animated reveals.
+- People who ask their system for reduced motion get a still room, no animated reveals and none of the scroll motion.
+- The cards settling in and the hero text leaving use CSS scroll-driven animations (Chrome and Edge 115+, Safari 26+). Browsers without them skip just those two effects.
+- "Talk to the desk" uses the browser's own speech-to-text (the Web Speech API). Chrome sends the audio to Google to do that; the site itself stores nothing. Where a browser can't listen (Firefox, for now), people type or play an example instead.
 - Customer names, order quantities and file names in the demos are illustrative, not real client data. The Document AI scores are the pipeline's own measured results.
 - Keel's card is written from the project's own README (Samsung PRISM GenAI Hackathon 2026). Its "with and without Keel" replay is a simplified illustration. The card has no code link because the repo is private; it links to the team's demo video instead.

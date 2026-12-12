@@ -208,6 +208,7 @@
 
   const COMMANDS = [
     { group: 'Desk', ico: '◎', label: 'Take the desk tour', hint: TOUR.length + ' stops', run: () => open(TOUR[0].key), kw: 'tour start explore 3d desk room walk' },
+    { group: 'Desk', ico: '“', label: 'Talk to the desk', hint: 'say or type it', run: () => AB.talk && AB.talk.open(), kw: 'talk voice speak mic microphone say type ask keel' },
     ...TOUR.map((t) => ({ group: 'Desk', ico: '›', label: t.label, hint: t.where, run: () => open(t.key), kw: t.key + ' ' + t.obj })),
     { group: 'Go to', ico: '↓', label: 'Internships', run: goTo('#internships'), kw: 'pushaan pivot path work experience internship orders whatsapp tally document ai' },
     { group: 'Go to', ico: '↓', label: 'Projects', run: goTo('#projects'), kw: 'keel voice agent samsung prism sahi byaaj semantic search nexafiles products demos' },
@@ -251,6 +252,8 @@
     { q: 'How do I reach you?', kw: 'contact reach hire email talk connect',
       a: 'Email is fastest: biyaniaashman@gmail.com. LinkedIn works too.' }
   ];
+
+  AB.FAQ = FAQ; // “Talk to the desk” answers questions from these too
 
   const STOP = new Set(['what', 'do', 'you', 'your', 'are', 'is', 'the', 'a', 'an', 'how', 'which', 'can', 'of', 'in', 'to', 'me', 'i', 'have', 'did', 'about', 'tell', 'show', 'my', 'and', 'with', 'for']);
   function score(label, kw, q) {

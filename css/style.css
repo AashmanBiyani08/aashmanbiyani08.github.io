@@ -986,6 +986,11 @@ input[type="range"]::-moz-range-thumb {
 .days button.first { background: var(--green-soft); color: var(--green); border-color: transparent; }
 .days button.gap { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
 .days button[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* phones under ~390px: let the ten days shrink, or they push the Sahi Byaaj card past the screen edge */
+@media (max-width: 480px) {
+  .days { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .days button { padding: 0; min-width: 0; }
+}
 .calc-out {
   border-radius: 16px; padding: 22px;
   background: #1A1712; color: #F2ECDF;
@@ -1292,3 +1297,143 @@ main > section[id], [data-panel], .build, .intern { scroll-margin-top: calc(var(
   .reveal { opacity: 1; transform: none; }
   .hl-underline path { stroke-dashoffset: 0; }
 }
+
+/* =========================================================
+   Scrolling down (scroll.js puts .motion on <html>; none of
+   this runs for people who ask their system for reduced motion)
+   ========================================================= */
+
+/* headlines rise out of a mask, word by word */
+.motion .split .w { display: inline-block; clip-path: inset(-.4em -.3em -.26em -.3em); }
+.motion .split .wi { display: inline-block; transform: translateY(135%); transition: transform 1s var(--ease); transition-delay: calc(var(--i, 0) * 42ms + 90ms); }
+.motion .in .split .wi, .motion .split.in .wi, .drawer .split .wi { transform: none; }
+
+/* section tags land like a Jaipur block-print stamp, then the ink spreads */
+.motion .section-head.reveal .sec-num { position: relative; opacity: 0; }
+.motion .section-head.reveal.in .sec-num { animation: secStamp .62s var(--ease-spring) .22s both; }
+.motion .section-head.reveal.in .sec-num::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 1px solid currentColor; opacity: 0;
+  animation: inkRing 1s var(--ease) .46s;
+}
+@keyframes secStamp { 0% { opacity: 0; transform: scale(1.9) rotate(-10deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes inkRing { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(2); } }
+
+/* the proof gets a highlighter as you reach it */
+.motion .build-proof b {
+  background: linear-gradient(color-mix(in srgb, var(--amber) 30%, transparent), color-mix(in srgb, var(--amber) 30%, transparent)) no-repeat 0 92% / 0% .5em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size 1.2s var(--ease) .15s;
+}
+.motion .build-proof b.hl-on, .motion .drawer .build-proof b { background-size: 100% .5em; }
+
+/* the hero copy leaves a little faster than the room (the camera tips back in world.js) */
+@supports (animation-timeline: scroll()) {
+  .motion .world-copy-inner { animation: heroLeave linear both; animation-timeline: scroll(root); animation-range: 0px 85vh; }
+}
+@keyframes heroLeave { to { translate: 0 -12vh; } }
+
+/* cards settle onto the page as they scroll in, where the browser can tie motion to scrolling */
+@supports (animation-timeline: view()) {
+  .motion :is(.systems, .bento, .blogs, .awards) { perspective: 1600px; }
+  /* off while a lens is walking you through stops: the lens measures where each card sits */
+  :where(.motion) :where(body:not(.lens-on)) :where(.systems, .bento, .blogs, .awards) > :where(.card) {
+    transform-origin: 50% 0;
+    animation: settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+@keyframes settle {
+  /* the bottom edge leans away (never toward you), so a waiting card is never wider than its box */
+  from { translate: 0 52px; rotate: x -11deg; scale: .96; }
+  to { translate: 0 0; rotate: x 0deg; scale: 1; }
+}
+
+/* =========================================================
+   Talk to the desk (talk.js): Keel's rules, live
+   ========================================================= */
+.btn-talk svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.talk {
+  position: fixed; z-index: 61;
+  left: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: min(392px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--nav-h) - 40px); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 14px 16px 15px; border-radius: 20px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+  animation: talkIn .45s var(--ease-spring);
+}
+.talk[hidden] { display: none; }
+html.modal-open .talk { display: none; }
+html.talk-open .lens-bar { display: none; }
+/* on the desk view the panel takes the hero text’s place, as the drawer does */
+@media (min-width: 761px) {
+  html.talk-open .world:not(.is-fallback) .world-copy-inner { opacity: 0; transform: translateX(-24px); pointer-events: none; }
+}
+@keyframes talkIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.talk-head { display: flex; align-items: center; gap: 12px; }
+.talk-mic {
+  flex: none; position: relative; width: 46px; height: 46px; border-radius: 50%;
+  border: 0; background: var(--ink); color: var(--paper); cursor: pointer;
+  display: grid; place-items: center;
+  transition: background-color .25s, color .25s, transform .2s var(--ease);
+}
+.talk-mic[hidden] { display: none; }
+.talk-mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.talk-mic:hover { transform: scale(1.05); }
+.talk-mic[aria-pressed="true"] { background: var(--pink); color: #fff; }
+.talk-mic[aria-pressed="true"]::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 2px solid var(--pink); animation: ping 1.6s var(--ease) infinite;
+}
+.talk-titles { min-width: 0; }
+.talk-title { margin: 0; font: 600 14.5px/1.3 var(--sans); }
+.talk-state { margin: 2px 0 0; font: 400 11.5px/1.35 var(--mono); color: var(--ink-3); }
+.talk-x {
+  flex: none; margin-left: auto; align-self: flex-start;
+  width: 32px; height: 32px; border-radius: 50%; border: 0;
+  background: transparent; color: var(--ink-3); font-size: 14px; cursor: pointer;
+}
+.talk-x:hover { background: var(--line-2); color: var(--ink); }
+.talk-said { margin: 0; min-height: 1.3em; font: italic 400 20px/1.3 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.talk-said.idle { color: var(--ink-3); }
+.talk .kd-calls:empty, .talk-end:empty { display: none; }
+.talk-end { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.talk-end.ok { font-weight: 500; }
+.talk-end.answer { padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line-2); color: var(--ink-2); font-size: 13.5px; }
+.talk-type { display: flex; gap: 6px; margin: 0; }
+.talk-type input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 15px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 15px var(--sans);
+}
+.talk-type input::placeholder { color: var(--ink-3); }
+.talk-type input:focus-visible { outline: 2px solid var(--pink); outline-offset: 1px; }
+.talk-type button {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; cursor: pointer;
+}
+.talk-type button:hover { border-color: var(--ink); }
+.talk-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.talk-try > span { font: 500 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin-right: 2px; }
+.talk-try button {
+  min-height: 30px; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+  font: 400 12.5px/1.3 var(--sans); cursor: pointer; text-align: left;
+}
+.talk-try button:hover { border-color: var(--ink); color: var(--ink); }
+.talk-fine { margin: 0; font-size: 11px; line-height: 1.5; color: var(--ink-3); }
+@media (max-width: 760px) {
+  .talk { left: 10px; right: 10px; width: auto; bottom: auto; top: calc(var(--nav-h) + 8px); max-height: calc(100svh - var(--nav-h) - 24px); }
+  .talk-said { font-size: 18px; }
+  .talk-type input { font-size: 16px; }
+}
+/* the Keel card points at the live version */
+.kd-live { margin: 0; }
+.kd-live button {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--pink); font: 500 13.5px var(--sans);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.kd-live button:hover { color: var(--pink-2); }
