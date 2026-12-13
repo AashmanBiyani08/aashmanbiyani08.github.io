@@ -1,6 +1,6 @@
 # Aashman Biyani · The Tea Desk
 
-Live at **https://aashmanbiyani08.github.io**
+Live at **https://aashmanbiyani.vercel.app**. The same files are also at https://aashmanbiyani08.github.io.
 
 A portfolio you can pick up. The top of the page is a small 3D room in Jaipur with a desk on which every object stands for something real: the phone is the Pushaan order agent, the laptop is the Pivot Path document pipeline, the calculator is Sahi Byaaj, the sailboat is Keel, the shelf holds the hackathon trophies, the frame on the wall holds the awards. Click any of them and a drawer opens with the working demo or the story behind it. Below the room the same content reads as an ordinary scrolling page, so nothing is locked behind the 3D.
 
@@ -18,9 +18,14 @@ Then open http://localhost:4321. Opening `index.html` straight from the file sys
 
 ## Publishing
 
-The live site is GitHub Pages, served from the `main` branch of `AashmanBiyani08/aashmanbiyani08.github.io`.
+The site is served from the `main` branch of `AashmanBiyani08/aashmanbiyani08.github.io` in two places:
 
-From the working folder, `python3 .claude/deploy.py "what changed"` publishes an update. It copies the site into that repo, leaves out the local tooling (`.claude/`) and the old résumé PDF, and strips the `TODO(Aashman)` working notes. Then it commits and pushes. The change is live a minute or two later.
+- Vercel, project `aashmanbiyani`, at https://aashmanbiyani.vercel.app. This is the main address. It is linked to the same repo, with no build step (the "Other" preset), and redeploys itself on every push to `main`.
+- GitHub Pages, at https://aashmanbiyani08.github.io. It stays up, so links shared before the move still work.
+
+From the working folder, `python3 .claude/deploy.py "what changed"` publishes an update. It copies the site into that repo, leaves out the local tooling (`.claude/`) and the old résumé PDF, and strips the `TODO(Aashman)` working notes. Then it commits and pushes, and both addresses pick up the change a minute or two later.
+
+- `canonical`, `og:url`, the share image and the `Person` data all point at the vercel.app address. That way search engines and link previews treat it as the main site, even when someone opens or shares the github.io copy.
 
 - `og:image` and `twitter:image` are full URLs on purpose: LinkedIn and WhatsApp only show the preview card when the image link is a full URL.
 - `404.html` sends people back to `/`, which works because this is a user site at the domain root.
