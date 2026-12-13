@@ -9,7 +9,6 @@ const stage = $('#worldStage');
 const canvas = $('#worldCanvas');
 const pinsEl = $('#worldPins');
 const copyEl = $('#worldCopy');
-const drawerEl = $('#drawer');
 
 function fallback(err) {
   if (err) console.warn('[desk] showing the 2D view instead:', err);
@@ -40,21 +39,6 @@ const MSGS = [
   'same as last time 🙏', '5 kilo CTC wala', 'kal subah tak bhejo', 'wohi darjeeling', '2 pkt elaichi',
   'bhaiya urgent hai', '10kg dust wala', 'green tea 500g', 'masala 3 pkt', 'aur 2 kg assam'
 ];
-
-// Where the camera goes for each object: target, azimuth, elevation, distance.
-const FOCUS = {
-  pushaan: [[1.45, 1.35, -1.95], 0.45, 0.32, 2.6],
-  blend: [[2.1, 1.2, -2.25], 0.5, 0.35, 2.6],
-  pivot: [[0.55, 1.4, -1.8], 0.3, 0.3, 3.4],
-  sahi: [[-0.4, 1.06, -1.3], 0.35, 0.85, 1.7],
-  nexa: [[-0.6, 1.1, -2.05], 0.4, 0.8, 2.2],
-  keel: [[-1.05, 1.27, -1.3], 0.5, 0.26, 1.9],
-  hacks: [[-3.35, 2.5, -1.0], 1.3, 0.12, 4.0],
-  gdg: [[2.0, 1.08, -1.3], 0.4, 0.85, 2.0],
-  awards: [[2.6, 1.95, -2.45], -0.12, 0.06, 2.3],
-  how: [[-2.3, 2.1, -2.45], 0.12, 0.1, 2.7],
-  contact: [[1.2, 1.2, -1.2], 0.5, 0.4, 1.6]
-};
 
 async function boot() {
   if (!canvas || !stage) return;
@@ -231,18 +215,10 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
 
   function freeRect() {
     const r = stage.getBoundingClientRect();
-    const vw = window.innerWidth, vh = window.innerHeight;
     const nav = 64;
-    const open = !!(AB.panel && AB.panel.isOpen && AB.panel.isOpen());
-    const mobile = vw <= 760;
-    // the drawer is a full-width bottom sheet on phones, and a side panel on wider or sideways screens
-    const sheet = drawerEl.offsetWidth >= vw - 2;
+    const mobile = window.innerWidth <= 760;
     let R;
-    if (open && sheet) {
-      R = { x: 0, y: nav - r.top, w: Wc, h: vh - drawerEl.offsetHeight - nav };
-    } else if (open) {
-      R = { x: -r.left + 8, y: nav + 8 - r.top, w: vw - 14 - drawerEl.offsetWidth - 24, h: vh - nav - 30 };
-    } else if (mobile) {
+    if (mobile) {
       const cb = copyEl.getBoundingClientRect();
       const y = cb.bottom - r.top + 6;
       R = { x: 0, y, w: Wc, h: Hc - y - 28 };
@@ -275,7 +251,6 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
 
   const drag = { az: 0, el: 0 };
   const par = { x: 0, y: 0, tx: 0, ty: 0 };
-  let focusKey = null;
   let lastInput = 0;
   const homeFit = fitHome(HOME.az, HOME.el, rect);
   const rig = {
@@ -286,17 +261,10 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     px: homeFit.px,
     py: homeFit.py
   };
-  const focusTargets = {};
-  Object.entries(FOCUS).forEach(([k, f]) => { focusTargets[k] = new THREE.Vector3(...f[0]); });
 
   function clampDrag() {
-    if (focusKey) {
-      drag.az = clamp(drag.az, -0.35, 0.35);
-      drag.el = clamp(drag.el, -0.15, 0.25);
-    } else {
-      drag.az = clamp(drag.az, 0.26 - HOME.az, 1.13 - HOME.az);
-      drag.el = clamp(drag.el, 0.24 - HOME.el, 0.74 - HOME.el);
-    }
+    drag.az = clamp(drag.az, 0.26 - HOME.az, 1.13 - HOME.az);
+    drag.el = clamp(drag.el, 0.24 - HOME.el, 0.74 - HOME.el);
   }
 
   function updateCamera(dt, t, intro) {
@@ -309,29 +277,18 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     par.x = lerp(par.x, par.tx, 1 - Math.exp(-dt * 3));
     par.y = lerp(par.y, par.ty, 1 - Math.exp(-dt * 3));
     let tgt, az, el, dist, px, py;
-    const f = focusKey && FOCUS[focusKey];
-    if (f) {
-      const s = clamp((0.85 * Hc) / rect.h, 0.9, 3.5) * clamp((rect.h * 1.05) / rect.w, 1, 2);
-      tgt = focusTargets[focusKey];
-      az = f[1] + drag.az;
-      el = clamp(f[2] + drag.el, 0.04, 1.2);
-      dist = f[3] * s;
-      px = rect.x + rect.w / 2;
-      py = rect.y + rect.h / 2;
-    } else {
-      const baseAz = HOME.az + drag.az;
-      const baseEl = HOME.el + drag.el;
-      const fit = fitHome(baseAz, baseEl, rect);
-      // leaving the desk: as the page scrolls on, the camera rises, steps back and lets the room linger
-      // (scroll.js sets AB.heroScroll from 0 at the top to 1 once the room has scrolled away)
-      const leave = reduce ? 0 : AB.heroScroll || 0;
-      tgt = HOME.target;
-      az = baseAz + (reduce ? 0 : par.x * 0.05 + Math.sin(t * 0.21) * 0.012) - leave * 0.12;
-      el = baseEl + (reduce ? 0 : par.y * 0.03) + leave * 0.3;
-      dist = fit.dist * (1 + leave * 0.22);
-      px = fit.px;
-      py = fit.py + leave * rect.h * 0.16;
-    }
+    const baseAz = HOME.az + drag.az;
+    const baseEl = HOME.el + drag.el;
+    const fit = fitHome(baseAz, baseEl, rect);
+    // leaving the desk: as the page scrolls on, the camera rises, steps back and lets the room linger
+    // (scroll.js sets AB.heroScroll from 0 at the top to 1 once the room has scrolled away)
+    const leave = reduce ? 0 : AB.heroScroll || 0;
+    tgt = HOME.target;
+    az = baseAz + (reduce ? 0 : par.x * 0.05 + Math.sin(t * 0.21) * 0.012) - leave * 0.12;
+    el = baseEl + (reduce ? 0 : par.y * 0.03) + leave * 0.3;
+    dist = fit.dist * (1 + leave * 0.22);
+    px = fit.px;
+    py = fit.py + leave * rect.h * 0.16;
     const k = reduce ? 1 : 1 - Math.exp(-dt * (intro ? 1.5 : 3.2));
     rig.target.lerp(tgt, k);
     rig.az = lerp(rig.az, az, k);
@@ -466,8 +423,7 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
       if (AB.toggleTheme) AB.toggleTheme();
       return;
     }
-    if (k) { if (AB.panel) AB.panel.open(k); return; }
-    if (AB.panel && AB.panel.isOpen()) AB.panel.close();
+    if (k && AB.goToStop) AB.goToStop(k); // the page scrolls down to that part
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -510,13 +466,13 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
   /* ---------- pins ---------- */
   const pinEls = {};
   const tour = AB.TOUR || [];
-  const pinDefs = tour.map((t, i) => ({ key: t.key, num: String(i + 1).padStart(2, '0'), label: t.label, where: t.where }));
+  const pinDefs = tour.map((t, i) => ({ key: t.key, num: t.num || String(i + 1).padStart(2, '0'), label: t.label, where: t.where })); // num: the same number the page stamps
   pinDefs.push({ key: 'lamp', num: '☾', label: 'Night shift', where: 'the lamp' });
   pinDefs.forEach((p, i) => {
     if (!W.objects[p.key]) return;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'pin' + (p.key === 'lamp' ? ' pin-lamp' : '');
+    b.className = 'pin' + (p.key === 'lamp' ? ' pin-lamp' : '') + (/^\d+$/.test(p.num) ? '' : ' pin-sym');
     b.style.setProperty('--d', (i * 0.23).toFixed(2) + 's');
     const dot = document.createElement('span');
     dot.className = 'pin-dot';
@@ -583,13 +539,6 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
   document.addEventListener('ab:theme', () => {
     mixTarget = AB.theme() === 'dark' ? 1 : 0;
   });
-  document.addEventListener('ab:panel', (e) => {
-    focusKey = e.detail && e.detail.open ? e.detail.key : null;
-    drag.az = 0;
-    drag.el = 0;
-    rectDirty = true;
-    wake(2600); // the camera flies to the object: every frame for that
-  });
   // scrolling moves the camera too (it rises as the room leaves), so draw every frame meanwhile
   window.addEventListener('scroll', () => { if (visible) wake(600); }, { passive: true });
 
@@ -647,7 +596,7 @@ function start(THREE, RBox, RoomEnvironment, T, buildRoom, buildProps) {
     }
 
     objs.forEach((o, i) => {
-      const want = hoverKey === o.key || pinHover === o.key || focusKey === o.key ? 1 : 0;
+      const want = hoverKey === o.key || pinHover === o.key ? 1 : 0;
       const prev = o.hover;
       o.hover = lerp(o.hover, want, 1 - Math.exp(-dt * 10));
       if (Math.abs(o.hover - prev) > 0.0005) shadowFrames = Math.max(shadowFrames, 1);

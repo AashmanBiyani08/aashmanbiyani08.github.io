@@ -1,133 +1,92 @@
 /* =========================================================
-   ui.js · the desk drawer, ⌘K palette, 30-second version,
-   chai scroll cup, IST clock, email copy, trophy tilt
+   ui.js · desk clicks scroll to the page, ⌘K palette,
+   30-second version, chai scroll cup, India time, email copy, trophy tilt
    ========================================================= */
 (() => {
   'use strict';
   const AB = window.AB;
-  const { $, $$, emit, toast, reduceMotion } = AB;
+  const { $, $$, toast, reduceMotion } = AB;
   const html = document.documentElement;
   const smooth = reduceMotion ? 'auto' : 'smooth';
 
-  /* ---------- the tour: every desk object maps to a panel ---------- */
+  /* ---------- the tour: every desk object maps to its part of the page (data-panel) ----------
+     num is the number on the desk pin, and the same number is stamped on the page:
+     01–02 Internships, 03–05 Projects, then 06–09 one section each.
+     Pushaan's phone and tea tins are one piece of work, so both are 01. */
   const TOUR = [
-    { key: 'pushaan', label: 'Pushaan: the order agent', where: 'the phone', obj: 'phone' },
-    { key: 'blend', label: 'Tea blending system', where: 'the tea tins', obj: 'tins' },
-    { key: 'pivot', label: 'Pivot Path: Document AI', where: 'the laptop', obj: 'laptop' },
-    { key: 'sahi', label: 'Sahi Byaaj', where: 'the calculator', obj: 'calculator' },
-    { key: 'nexa', label: 'Semantic File Search', where: 'the folders', obj: 'folders' },
-    { key: 'keel', label: 'Keel', where: 'the sailboat', obj: 'boat' },
-    { key: 'hacks', label: 'Hackathon shelf', where: 'the shelf', obj: 'shelf' },
-    { key: 'gdg', label: 'GDG & my blogs', where: 'the magazines', obj: 'magazines' },
-    { key: 'awards', label: 'Awards', where: 'the frame', obj: 'frame' },
-    { key: 'how', label: 'Rules I work by', where: 'the corkboard', obj: 'corkboard' },
-    { key: 'contact', label: 'Chai & a chat', where: 'the kulhad', obj: 'kulhad' }
+    { key: 'pushaan', num: '01', label: 'Pushaan: the order agent', where: 'the phone', obj: 'phone' },
+    { key: 'blend', num: '01', label: 'Pushaan: the blending system', where: 'the tea tins', obj: 'tins' },
+    { key: 'pivot', num: '02', label: 'Pivot Path: Document AI', where: 'the laptop', obj: 'laptop' },
+    { key: 'sahi', num: '03', label: 'Sahi Byaaj', where: 'the calculator', obj: 'calculator' },
+    { key: 'nexa', num: '04', label: 'Semantic File Search', where: 'the folders', obj: 'folders' },
+    { key: 'keel', num: '05', label: 'Keel', where: 'the sailboat', obj: 'boat' },
+    { key: 'hacks', num: '06', label: 'Hackathon shelf', where: 'the shelf', obj: 'shelf' },
+    { key: 'gdg', num: '07', label: 'GDG & my blogs', where: 'the magazines', obj: 'magazines' },
+    { key: 'awards', num: '08', label: 'Awards', where: 'the frame', obj: 'frame' },
+    { key: 'how', num: '09', label: 'Rules I work by', where: 'the corkboard', obj: 'corkboard' },
+    { key: 'contact', num: '@', label: 'Chai & a chat', where: 'the kulhad', obj: 'kulhad' } // no number: the contact section has none
   ];
   AB.TOUR = TOUR;
 
-  /* ---------- drawer ---------- */
-  const drawer = $('#drawer');
-  const dBody = $('#drawerBody');
-  const dTitle = $('#drawerTitle');
-  const dKicker = $('#drawerKicker');
-  let current = null, mounted = null, placeholder = null, unmountTimer = 0, openTimer = 0, lastFocus = null;
-  const isOpen = () => drawer.classList.contains('open');
-
-  function unmount() {
-    clearTimeout(unmountTimer);
-    if (mounted && placeholder) {
-      placeholder.replaceWith(mounted);
-      mounted.classList.remove('in-drawer');
-    }
-    mounted = null;
-    placeholder = null;
-  }
-
-  function mount(key) {
-    unmount();
-    const node = $(`[data-panel="${key}"]`);
-    if (!node) return false;
-    placeholder = document.createComment('panel:' + key);
-    node.parentNode.insertBefore(placeholder, node);
-    dBody.appendChild(node);
-    node.classList.add('in-drawer');
-    if (node.classList.contains('reveal')) node.classList.add('in');
-    $$('.reveal', node).forEach((el) => el.classList.add('in'));
-    mounted = node;
-    return true;
-  }
-
-  function open(key) {
-    const i = TOUR.findIndex((t) => t.key === key);
-    if (i < 0) return;
-    const node = $(`[data-panel="${key}"]`);
-    if (!(AB.world && AB.world.ready)) {
-      if (isOpen()) close();
-      node?.scrollIntoView({ behavior: smooth, block: 'start' });
-      return;
-    }
-    clearTimeout(openTimer);
-    const go = () => {
-      if (!isOpen()) lastFocus = document.activeElement;
-      if (!mount(key)) return;
-      current = key;
-      const t = TOUR[i];
-      dKicker.textContent = `${String(i + 1).padStart(2, '0')} / ${TOUR.length} · ${t.where}`;
-      dTitle.textContent = t.label;
-      dBody.scrollTop = 0;
-      drawer.classList.add('open');
-      drawer.setAttribute('aria-hidden', 'false');
-      html.classList.add('drawer-open');
-      setTimeout(() => dTitle.focus({ preventScroll: true }), 90);
-      emit('ab:panel', { key, open: true, obj: t.obj });
+  /* ---------- desk → page: clicking something on the desk scrolls down to its part of the page ---------- */
+  // Pushaan and Sahi open their sections, so you land on the section's number (01–02, 03–05).
+  const STOP_AT = { pushaan: '#internships .section-head', sahi: '#projects .section-head' };
+  const stopEl = (key) => $(STOP_AT[key] || `[data-panel="${key}"]`);
+  const navEl = $('#nav');
+  let stopRun = 0;
+  // your own wheel, touch, click or scrolling key takes over: the page stops following the stop
+  // (not Enter: picking a stop in the ⌘K menu with Enter is what starts the scroll)
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  ['wheel', 'touchstart', 'mousedown'].forEach((ev) => window.addEventListener(ev, () => { stopRun++; }, { passive: true }));
+  window.addEventListener('keydown', (e) => { if (SCROLL_KEYS.has(e.key)) stopRun++; });
+  // an instant scroll, whatever the page's smooth-scrolling setting says
+  const jumpTo = (y) => { html.style.scrollBehavior = 'auto'; window.scrollTo(0, y); html.style.scrollBehavior = ''; };
+  function goToStop(key) {
+    const el = TOUR.some((t) => t.key === key) && stopEl(key);
+    if (!el) return;
+    const run = ++stopRun;
+    // the layout position (offsetTop), not the on-screen one: cards still easing in sit a little lower
+    const layoutTop = () => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const dest = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(max, layoutTop() - (navEl ? navEl.offsetHeight : 64) - 20));
     };
-    if (window.scrollY > 40 && !isOpen()) {
-      window.scrollTo({ top: 0, behavior: smooth });
-      openTimer = setTimeout(go, reduceMotion ? 0 : 600);
-    } else {
-      go();
-    }
+    let target = dest();
+    window.scrollTo({ top: target, behavior: smooth });
+    // On phones the order agent and Document AI demos keep growing for a few seconds once they start
+    // (by up to ~600px), which pushes everything below them down. So follow the stop: re-aim while the
+    // page is still scrolling, and once it has arrived, keep the section where it landed on screen.
+    // (Browsers sometimes shift the page for that themselves, so this sets the spot, not a distance.)
+    const t0 = performance.now();
+    let lastY = window.scrollY, still = 0, tries = 0, held = null, lastL = 0;
+    const follow = () => {
+      if (run !== stopRun) return;
+      const y = window.scrollY;
+      if (held === null) {
+        const want = dest();
+        still = Math.abs(y - lastY) < 0.5 ? still + 1 : 0;
+        lastY = y;
+        if (Math.abs(want - target) > 2) {
+          target = want;
+          still = 0;
+          window.scrollTo({ top: target, behavior: smooth });
+        } else if (still >= 6 && performance.now() - t0 > 300) {
+          if (Math.abs(want - y) > 2 && tries++ < 2) { still = 0; window.scrollTo({ top: want, behavior: smooth }); }
+          else { lastL = layoutTop(); held = lastL - y; } // arrived: remember where the section sits on screen
+        }
+      } else {
+        const L = layoutTop();
+        if (L !== lastL) { if (Math.abs(L - held - y) > 0.5) jumpTo(L - held); } // the page above grew or shrank
+        else held = L - y; // the page moved some other way: go with it
+        lastL = L;
+      }
+      if (performance.now() - t0 < 9000) requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
   }
-
-  function close() {
-    clearTimeout(openTimer);
-    if (!isOpen()) return;
-    const key = current;
-    drawer.classList.remove('open');
-    drawer.setAttribute('aria-hidden', 'true');
-    html.classList.remove('drawer-open');
-    current = null;
-    emit('ab:panel', { key, open: false });
-    unmountTimer = setTimeout(unmount, 650);
-    if (lastFocus && lastFocus.focus && document.contains(lastFocus) && lastFocus !== document.body) {
-      lastFocus.focus({ preventScroll: true });
-    }
-  }
-
-  function step(dir) {
-    const i = Math.max(0, TOUR.findIndex((t) => t.key === current));
-    open(TOUR[(i + dir + TOUR.length) % TOUR.length].key);
-  }
-
-  AB.panel = { open, close, step, current: () => current, isOpen };
-  $('#drawerClose')?.addEventListener('click', close);
-  $('#drawerPrev')?.addEventListener('click', () => step(-1));
-  $('#drawerNext')?.addEventListener('click', () => step(1));
-  $('#exploreBtn')?.addEventListener('click', () => open(TOUR[0].key));
-
-  // In-page links while the drawer is open: hop panels, or close and scroll.
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || !isOpen()) return;
-    const id = a.getAttribute('href').slice(1);
-    const target = id && document.getElementById(id);
-    if (!target) return;
-    e.preventDefault();
-    const key = target.dataset.panel;
-    if (drawer.contains(a) && key && TOUR.some((t) => t.key === key) && key !== current) { open(key); return; }
-    close();
-    setTimeout(() => target.scrollIntoView({ behavior: smooth, block: 'start' }), 60);
-  });
+  AB.goToStop = goToStop;
+  AB.stopEl = stopEl;
+  $('#exploreBtn')?.addEventListener('click', () => goToStop(TOUR[0].key));
 
   /* ---------- email ---------- */
   const EMAIL = 'biyaniaashman@gmail.com';
@@ -211,9 +170,9 @@
   const openUrl = (url) => () => window.open(url, '_blank', 'noopener');
 
   const COMMANDS = [
-    { group: 'Desk', ico: '◎', label: 'Take the desk tour', hint: TOUR.length + ' stops', run: () => open(TOUR[0].key), kw: 'tour start explore 3d desk room walk' },
+    { group: 'Desk', ico: '◎', label: 'Take the desk tour', hint: 'starts at 01', run: () => goToStop(TOUR[0].key), kw: 'tour start explore 3d desk room walk' },
     { group: 'Desk', ico: '“', label: 'Talk to the desk', hint: 'say or type it', run: () => AB.talk && AB.talk.open(), kw: 'talk voice speak mic microphone say type ask keel' },
-    ...TOUR.map((t) => ({ group: 'Desk', ico: '›', label: t.label, hint: t.where, run: () => open(t.key), kw: t.key + ' ' + t.obj })),
+    ...TOUR.map((t) => ({ group: 'Desk', ico: '›', label: t.label, hint: t.where, run: () => goToStop(t.key), kw: t.key + ' ' + t.obj })),
     { group: 'Go to', ico: '↓', label: 'Internships', run: goTo('#internships'), kw: 'pushaan pivot path work experience internship orders whatsapp tally document ai' },
     { group: 'Go to', ico: '↓', label: 'Projects', run: goTo('#projects'), kw: 'keel voice agent samsung prism sahi byaaj semantic search nexafiles products demos' },
     { group: 'Go to', ico: '↓', label: 'Hackathons', run: goTo('#hackathons'), kw: 'hackathons wins trophies prizes exasol exathon wehack pushpak' },
@@ -405,16 +364,6 @@
     const t = e.target;
     const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
     if (k === '/' && !inField) { e.preventDefault(); openPalette(); return; }
-    if (isOpen()) {
-      if (k === 'Escape') { e.preventDefault(); close(); return; }
-      const ae = document.activeElement;
-      const navFocus = ae === dTitle || ae === document.body || (ae && ae.closest && ae.closest('.drawer-nav'));
-      if ((k === 'ArrowRight' || k === 'ArrowLeft') && navFocus) {
-        e.preventDefault();
-        step(k === 'ArrowRight' ? 1 : -1);
-      }
-      return;
-    }
     if (k === 'Escape' && AB.lensActive && AB.lensActive()) { e.preventDefault(); AB.setLens('all'); }
   });
 
@@ -448,25 +397,11 @@
   updateCup();
   cup.addEventListener('click', () => window.scrollTo({ top: 0, behavior: smooth }));
 
-  /* ---------- clock (India) ---------- */
-  const istEl = $('#istTime');
-  const moodEl = $('#istMood');
-  const timeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+  /* ---------- India time: the desk's daylight follows it (js/world/room.js) ---------- */
   AB.istMinutes = () => {
     const d = new Date();
     return (d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60 + 330) % 1440;
   };
-  function tickClock() {
-    // Intl puts a narrow no-break space before "pm"; the mono font lacks it and the fallback renders it wide
-    if (istEl) istEl.textContent = timeFmt.format(new Date()).replace(/\s+/g, ' ');
-    const h = Math.floor(AB.istMinutes() / 60);
-    if (moodEl) {
-      moodEl.textContent = h < 5 ? 'Night-shift hours.' : h < 11 ? 'First-chai hours.'
-        : h < 17 ? 'Peak building hours.' : h < 21 ? 'Good time for a chat.' : 'Night-shift hours.';
-    }
-  }
-  tickClock();
-  setInterval(tickClock, 20000);
 
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());

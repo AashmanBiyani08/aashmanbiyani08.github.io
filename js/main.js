@@ -195,7 +195,7 @@
     $$('[data-tags]').forEach((el) => {
       const hit = key !== 'all' && el.dataset.tags.split(/\s+/).includes(key);
       el.classList.toggle('lens-match', hit);
-      if (hit && !el.closest('#drawer')) hits.push(el);
+      if (hit) hits.push(el);
     });
     const reply = $('#lensReply');
     if (reply) reply.textContent = LENS[key];

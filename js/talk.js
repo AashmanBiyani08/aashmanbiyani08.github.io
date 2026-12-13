@@ -12,7 +12,7 @@
 (() => {
   'use strict';
   const AB = window.AB;
-  if (!AB || !AB.panel) return;
+  if (!AB || !AB.goToStop) return;
   const { $ } = AB;
   const html = document.documentElement;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -39,15 +39,13 @@
     tour: { words: ['desk tour', 'tour', 'walk me through', 'show me everything'], what: 'Start · the desk tour' },
     night: { words: ['lights off', 'turn off the lights', 'night shift', 'night mode', 'dark mode', 'dark', 'night'], what: 'Lights · off' },
     day: { words: ['lights on', 'turn on the lights', 'light mode', 'day mode', 'daylight'], what: 'Lights · on' },
-    recruiter: { words: ['30 second', 'thirty second', 'summary', 'resume', 'tldr', 'quick version'], what: 'Open · the 30-second version' },
-    close: { words: [], what: 'Close · the drawer' }
+    recruiter: { words: ['30 second', 'thirty second', 'summary', 'resume', 'tldr', 'quick version'], what: 'Open · the 30-second version' }
   };
   // words that change what came before or after them
   const MARKS = {
     retract: ['no', 'nope', 'actually', 'wait', 'sorry', 'i mean', 'make that', 'scratch that', 'or rather', 'rather', 'instead', 'change that', 'on second thought', 'hang on'],
     negate: ['not', 'dont', 'do not', 'instead of', 'rather than', 'except', 'skip'],
-    cancel: ['never mind', 'nevermind', 'cancel', 'forget it', 'forget that', 'forget about it', 'stop', 'nothing'],
-    close: ['close', 'shut', 'put down', 'put it down', 'put away', 'go back']
+    cancel: ['never mind', 'nevermind', 'cancel', 'forget it', 'forget that', 'forget about it', 'stop', 'nothing']
   };
 
   const LEX = [];
@@ -76,19 +74,9 @@
     hits.sort((a, b) => a.s - b.s);
     const marks = hits.filter((h) => h.kind === 'retract' || h.kind === 'negate' || h.kind === 'cancel');
 
-    // requests in the order they were said; “close the calculator” closes the drawer
+    // requests in the order they were said
     const asks = [];
-    for (let i = 0; i < hits.length; i++) {
-      const h = hits[i];
-      if (h.kind === 'close') {
-        const n = hits[i + 1];
-        const joined = !!(n && n.kind === 'ask' && NAMES[n.id] && n.s - h.e <= 3);
-        asks.push({ id: 'close', s: h.s, e: joined ? n.e : h.e });
-        if (joined) i++;
-      } else if (h.kind === 'ask') {
-        asks.push({ id: h.id, s: h.s, e: h.e });
-      }
-    }
+    for (const h of hits) if (h.kind === 'ask') asks.push({ id: h.id, s: h.s, e: h.e });
     // “the phone… the phone” is one request
     const list = [];
     for (const a of asks) {
@@ -192,7 +180,7 @@
 
   /* ---------- rows: the same pills as the Keel replay ---------- */
   const LABEL = { held: 'Held', sent: 'Sent', dropped: 'Dropped', ran: 'Ran once', wrong: 'Didn’t run' };
-  const whatOf = (id) => (NAMES[id] ? 'Open · ' + (stopOf(id)?.where || id) : ACTS[id].what);
+  const whatOf = (id) => (NAMES[id] ? 'Go to · ' + (stopOf(id)?.where || id) : ACTS[id].what);
   function row(what) {
     const li = document.createElement('li');
     li.className = 'kd-call';
@@ -274,12 +262,10 @@
 
   // do it, then check it really happened (truthful: no “done” on faith)
   async function act(id) {
-    const P = AB.panel;
     if (NAMES[id] || id === 'tour') {
       const key = id === 'tour' ? TOUR[0].key : id;
-      P.open(key);
-      if (AB.world && AB.world.ready) return until(() => P.isOpen() && P.current() === key, 2600);
-      const el = $(`[data-panel="${key}"]`); // without the 3D desk, opening means scrolling to it
+      AB.goToStop(key); // the page scrolls down to it
+      const el = AB.stopEl(key);
       return until(() => { const r = el.getBoundingClientRect(); return r.top < window.innerHeight * 0.5 && r.bottom > 0; }, 2600);
     }
     if (id === 'night' || id === 'day') {
@@ -291,23 +277,16 @@
       AB.ui.openRecruiter();
       return until(() => !$('#recruiter').hidden, 600);
     }
-    if (id === 'close') {
-      if (!P.isOpen()) return 'noop';
-      P.close();
-      return until(() => !P.isOpen(), 1200);
-    }
     return false;
   }
 
   function doneLine(id) {
-    const desk = !!(AB.world && AB.world.ready); // without the 3D desk, “open” means scrolling to it
-    if (NAMES[id]) { const s = stopOf(id); return desk ? `Done. Opened ${s.where} (${s.label}).` : `Done. Scrolled to ${s.label}.`; }
+    if (NAMES[id]) return `Done. Scrolled to ${stopOf(id).label}.`;
     return {
-      tour: desk ? `Done. The tour starts at ${TOUR[0].where}.` : `Done. Scrolled to the first stop, ${TOUR[0].label}.`,
+      tour: `Done. Scrolled to the first stop, ${TOUR[0].label}.`,
       night: 'Done. Lights off.',
       day: 'Done. Lights on.',
-      recruiter: 'Done. Here’s the 30-second version.',
-      close: 'Done. Drawer closed.'
+      recruiter: 'Done. Here’s the 30-second version.'
     }[id];
   }
 
@@ -337,11 +316,10 @@
     state('Running it once, then checking.');
     const res = await act(target.id);
     if (t.dead) return;
-    if (res === 'noop') { mark(li, 'dropped', 'nothing was open'); say('Nothing was open, so there was nothing to close.'); }
-    else if (res) { mark(li, 'ran'); say(doneLine(target.id), 'ok'); }
+    if (res) { mark(li, 'ran'); say(doneLine(target.id), 'ok'); }
     else { mark(li, 'wrong', 'it didn’t happen'); say('That didn’t work, so I won’t say it did.'); }
     idle();
-    // on phones the panel sits over the desk: step aside once the drawer is open
+    // on phones the panel sits over the top of the page: step aside once you've arrived
     if (res === true && (NAMES[target.id] || target.id === 'tour') && window.matchMedia('(max-width: 760px)').matches) {
       setTimeout(() => { if (turn === t) close(); }, 1800);
     }
