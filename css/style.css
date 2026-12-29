@@ -134,6 +134,7 @@ kbd {
   container-type: inline-size;
 }
 @media (max-width: 560px) { .container { width: calc(100% - 32px - 2 * var(--safe-x)); } }
+.nb { white-space: nowrap; }  /* keeps a date on one line */
 
 .eyebrow {
   font: 500 12px/1.4 var(--mono);
@@ -669,9 +670,8 @@ html.modal-open .lens-bar { display: none; }
 @keyframes stamp { 0% { transform: scale(1.6) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* systems */
-.systems { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 16px; margin-top: clamp(40px, 5vw, 64px); align-items: start; }
-@container (max-width: 980px) { .systems { grid-template-columns: 1fr 1fr; } .systems .sys-blend { grid-column: 1 / -1; } }
-@container (max-width: 600px) { .systems { grid-template-columns: 1fr; } }
+.systems { display: grid; grid-template-columns: .8fr 1.6fr; gap: 16px; margin-top: clamp(40px, 5vw, 64px); }
+@container (max-width: 900px) { .systems { grid-template-columns: 1fr; } }
 .sys { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
 .sys-k { font-size: 11.5px; color: var(--pink); }
 .sys h3 { font: 400 29px/1.1 var(--serif); }
@@ -688,11 +688,12 @@ html.modal-open .lens-bar { display: none; }
 .lot.low .lot-bar { background: var(--red); }
 .lot.low .lot-kg { color: var(--red); }
 .blend-actions { display: flex; gap: 6px; margin-top: 12px; }
-.blend-log { font-size: 11.5px; color: var(--ink-3); margin: 10px 0 0; min-height: 2.9em; }
-
-.pull { margin: clamp(56px, 7vw, 96px) auto 0; max-width: 920px; text-align: center; }
-.pull p { font: italic 400 clamp(30px, 3.8vw, 50px)/1.15 var(--serif); margin: 0 0 16px; }
-.pull cite { font: 500 11.5px var(--mono); color: var(--ink-3); font-style: normal; text-transform: uppercase; letter-spacing: .06em; }
+.blend .blend-log { font-size: 11.5px; color: var(--ink-3); margin: 10px 0 0; min-height: 2.9em; }
+/* with room to spare, the blending demo sits beside its words instead of under them */
+@container (min-width: 561px) {
+  .sys-blend { display: grid; grid-template-columns: 1fr 1.35fr; grid-template-rows: auto auto 1fr; column-gap: 28px; }
+  .sys-blend > .blend { grid-column: 2; grid-row: 1 / -1; margin-top: 0; }
+}
 
 /* page router (Pivot Path) */
 .docai { overflow: hidden; position: sticky; top: calc(var(--nav-h) + 20px); }
@@ -790,9 +791,7 @@ html.modal-open .lens-bar { display: none; }
 
 /* ---------- 03 hackathons ---------- */
 .wins-intro { max-width: 640px; color: var(--ink-2); font-size: 17px; margin: -16px 0 40px; }
-.trophies { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-@container (max-width: 1000px) { .trophies { grid-template-columns: 1fr 1fr; } }
-@container (max-width: 460px) { .trophies { grid-template-columns: 1fr; } }
+.trophies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .trophy {
   position: relative; overflow: hidden;
   display: flex; flex-direction: column;
@@ -822,15 +821,27 @@ html.modal-open .lens-bar { display: none; }
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .16), 0 8px 18px -8px rgba(0, 0, 0, .35);
 }
 .medal span { transform: translateY(1px); }
-.medal-gold { background: radial-gradient(circle at 30% 28%, #FFF0B8, #E7AE3E 58%, #B27A1B); color: #5A3B07; }
 .medal-bronze { background: radial-gradient(circle at 30% 28%, #FAD3B0, #C57D4B 58%, #8A4B25); color: #4A2410; }
 .medal-star { background: var(--pink); color: #fff; }
 .medal-rocket { background: var(--blue); color: #fff; font-family: var(--sans); font-size: 24px; }
 .trophy-rank { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--pink); margin: 24px 0 6px; }
 .trophy h3 { font: 400 27px/1.08 var(--serif); margin: 0 0 10px; }
 .trophy p:not(.trophy-rank) { margin: 0; font-size: 14px; color: var(--ink-2); }
+.trophy p:not(.trophy-rank) + p { margin-top: 10px; }
+.trophy p b { color: var(--ink); font-weight: 600; }
 .inline-link { color: var(--pink); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .inline-link:hover { text-decoration: underline; }
+/* three cards sit three across or one per row, never two with one left over */
+@container (max-width: 860px) {
+  .trophies { grid-template-columns: 1fr; }
+  .trophy { min-height: 0; }
+}
+@container (min-width: 461px) and (max-width: 860px) {
+  .trophy { display: grid; grid-template-columns: 58px 1fr; column-gap: 24px; padding: 26px; }
+  .trophy > :not(.trophy-sheen, .medal) { grid-column: 2; }
+  .medal { grid-row: 1 / span 5; }
+  .trophy-rank { margin-top: 2px; }
+}
 .team-credit { margin: 38px 0 0; color: var(--ink-2); font-size: 14.5px; max-width: 780px; }
 .team-credit span { color: var(--ink); font-weight: 600; }
 
@@ -1416,5 +1427,5 @@ html.talk-open .lens-bar { display: none; }
   .world-copy { height: auto; justify-content: flex-start; padding-top: calc(var(--nav-h) + 8px); padding-bottom: 36px; }
   .hero-title { margin: 4px 0 12px; }
   .hero-name { font-size: clamp(44px, 6.4vw, 64px); margin-bottom: 12px; }
-  .hero-sub { font-size: 15.5px; margin-bottom: 16px; }
+  .hero-sub { font-size: 15.5px; margin-bottom: 16px; max-width: 440px; }  /* stops short of the room's left wall */
 }

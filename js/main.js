@@ -129,7 +129,7 @@
   const LENS = {
     all: 'Pick one and I’ll walk you straight to the work that fits. Or scroll on: almost everything below is something you can actually use.',
     product: 'Product: the Pushaan order agent (process design, edge cases, a human review step), the Pivot Path page router, and the PM seat on Semantic File Search.',
-    growth: 'Growth & GTM: GDG sponsor outreach rebuilt into batched campaigns on Clay and Lemlist, a win-back agent for customers who drift away, and the events I help run.',
+    growth: 'Growth & GTM: GDG sponsor outreach rebuilt into batched campaigns on Clay and Lemlist, and the events I help run.',
     automation: 'Automation & AI: an order agent on Make.com and the Claude API (≈84.2% less time on order-taking), and a document pipeline that runs for ₹0 a page.',
     story: 'Writing & leadership: two blogs, three years as Chief Editor, General Captain of the student council, and the awards behind them.'
   };

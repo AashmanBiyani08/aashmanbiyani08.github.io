@@ -175,7 +175,7 @@
     ...TOUR.map((t) => ({ group: 'Desk', ico: '›', label: t.label, hint: t.where, run: () => goToStop(t.key), kw: t.key + ' ' + t.obj })),
     { group: 'Go to', ico: '↓', label: 'Internships', run: goTo('#internships'), kw: 'pushaan pivot path work experience internship orders whatsapp tally document ai' },
     { group: 'Go to', ico: '↓', label: 'Projects', run: goTo('#projects'), kw: 'keel voice agent samsung prism sahi byaaj semantic search nexafiles products demos' },
-    { group: 'Go to', ico: '↓', label: 'Hackathons', run: goTo('#hackathons'), kw: 'hackathons wins trophies prizes exasol exathon wehack pushpak' },
+    { group: 'Go to', ico: '↓', label: 'Hackathons', run: goTo('#hackathons'), kw: 'hackathons competitions wins trophies prizes exathon wehack pushpak c-dawn cdawn drones' },
     { group: 'Go to', ico: '↓', label: 'GDG & blogs', run: goTo('#community'), kw: 'gdg google developer community codechef sponsorships devjams women techies blog writing' },
     { group: 'Go to', ico: '↓', label: 'Awards', run: goTo('#awards'), kw: 'awards ignatian scholarship merit captain editor olympiad' },
     { group: 'Go to', ico: '↓', label: 'How I work', run: goTo('#how'), kw: 'principles toolbox skills stack' },
@@ -196,7 +196,7 @@
 
   const FAQ = [
     { q: 'What do you do?', kw: 'what do who are about role job summary',
-      a: 'I find the repetitive work that slows a team down, then design the system that removes it. Right now that’s automation at Pushaan Tradelink, a Jaipur tea wholesaler, and a document AI pipeline at Pivot Path. At college it’s sponsorships, events and writing with GDG On Campus VIT.' },
+      a: 'I find the repetitive work that slows a team down, then design the system that removes it. At Pushaan Tradelink, a Jaipur tea wholesaler, that was order-taking. Right now it’s a document AI pipeline at Pivot Path. At college it’s sponsorships, events and writing with GDG On Campus VIT.' },
     { q: 'What are you proudest of?', kw: 'proud proudest best project favourite favorite flagship',
       a: 'The Pushaan order agent. Orders arrived as WhatsApp shorthand and got typed into Tally by hand. I designed an agent that drafts every order for a human to approve, and order-taking now takes ≈84.2% less time.' },
     { q: 'What did you build at Pivot Path?', kw: 'pivot path document ai pipeline ocr translate internship data',
@@ -205,8 +205,8 @@
       a: 'Two blogs for GDG On Campus VIT. “Dad Called Me a Failure. I Built His Replacement Instead.” is the story of the Pushaan build, on Medium. “A New Era of PC” is a mini blog on why on-device AI could change what a laptop is for, on LinkedIn.' },
     { q: 'How do you use AI?', kw: 'ai llm claude gpt automation agent use',
       a: 'As a builder’s tool, not the decision-maker. I own the process design, business logic and edge cases, AI-assisted development helps me ship faster, and every automation keeps a human review step.' },
-    { q: 'Which hackathons have you won?', kw: 'hackathon hackathons win won prize award competition',
-      a: '1st at the Exasol Hackathon, 3rd at ExaThon India 2026 with Sahi Byaaj, and best project in track at WEHack with NexaFiles. And right now: selected for the PUSHPAK Grand Challenge at Techfest, IIT Bombay.' },
+    { q: 'How did your hackathons go?', kw: 'hackathon hackathons win won prize award competition competitions exathon wehack nexafiles pushpak c-dawn cdawn drones',
+      a: '3rd at ExaThon India 2026 with Sahi Byaaj, an audit that finds overcharged loan interest. Best project in its track at WEHack with NexaFiles, a file manager that reads inside your files. And selected in the top 7 of the PUSHPAK Grand Challenge with C-DAWN, software that flies 24 drones as one search-and-rescue team: we went to the finals at Techfest, IIT Bombay, and got ₹70,000 in funding.' },
     { q: 'Can you code?', kw: 'code coding programming languages developer engineer python c++',
       a: 'Yes: C, C++ and Python, and I’m learning full-stack web development with 100xDevs. My edge is knowing what to build and why, then directing the build.' },
     { q: 'Where are you based?', kw: 'where based location live city jaipur vellore',

@@ -248,19 +248,6 @@ export function buildRoom(W, scene) {
   const green = W.std(0x1E7A53, { roughness: 0.6 });
   const plinth = (z) => { const p = W.mesh(new RBox(0.14, 0.04, 0.14, 2, 0.01), W.std(0x2A2520, { roughness: 0.5 })); p.position.set(0, 0.045, z); shelf.add(p); };
 
-  // Exasol Hackathon, 1st: gold cup
-  const cupPts = [[0, 0], [0.06, 0], [0.06, 0.02], [0.02, 0.03], [0.016, 0.09], [0.03, 0.11], [0.07, 0.15], [0.08, 0.22], [0.075, 0.22], [0.064, 0.16], [0.02, 0.125], [0, 0.125]].map(([x, y]) => new THREE.Vector2(x, y));
-  const cup = W.mesh(new THREE.LatheGeometry(cupPts, 32), gold);
-  cup.position.set(0, 0.065, 0.75);
-  [-1, 1].forEach((s) => {
-    const h = W.mesh(new THREE.TorusGeometry(0.035, 0.007, 8, 16, Math.PI), gold);
-    h.position.set(0, 0.235, 0.75 + s * 0.07);
-    h.rotation.set(0, -s * Math.PI / 2, -Math.PI / 2);
-    shelf.add(h);
-  });
-  plinth(0.75);
-  shelf.add(cup);
-
   // ExaThon India, 3rd: bronze medal
   const medal = new THREE.Group();
   const disc = W.mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.016, 32), bronze);
@@ -275,8 +262,8 @@ export function buildRoom(W, scene) {
   ribbonB.position.set(-0.004, 0.13, 0.02);
   ribbonB.rotation.x = -0.35;
   medal.add(disc, three, ribbonA, ribbonB);
-  medal.position.set(0, 0.15, 0.25);
-  plinth(0.25);
+  medal.position.set(0, 0.15, 0.62);
+  plinth(0.62);
   shelf.add(medal);
 
   // WEHack, best in track: gold star
@@ -289,11 +276,11 @@ export function buildRoom(W, scene) {
   star.closePath();
   const starMesh = W.mesh(new THREE.ExtrudeGeometry(star, { depth: 0.022, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }), gold);
   starMesh.rotation.y = Math.PI / 2;
-  starMesh.position.set(-0.01, 0.17, -0.25);
-  plinth(-0.25);
+  starMesh.position.set(-0.01, 0.17, 0);
+  plinth(0);
   shelf.add(starMesh);
 
-  // PUSHPAK, selected: a rocket still on the pad
+  // PUSHPAK, selected in the top 7: a rocket on its pad
   const rocket = new THREE.Group();
   const bodyPts = [[0, 0], [0.035, 0.01], [0.04, 0.06], [0.038, 0.14], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y));
   const body = W.mesh(new THREE.LatheGeometry(bodyPts, 24), silver);
@@ -307,9 +294,9 @@ export function buildRoom(W, scene) {
     fin.rotation.y = a;
     rocket.add(fin);
   }
-  rocket.position.set(0, 0.065, -0.75);
+  rocket.position.set(0, 0.065, -0.62);
   rocket.rotation.z = -0.12;
-  plinth(-0.75);
+  plinth(-0.62);
   shelf.add(rocket);
 
   shelf.position.set(-3.35, 2.35, -1.0);

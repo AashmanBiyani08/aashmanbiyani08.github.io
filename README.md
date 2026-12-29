@@ -86,4 +86,6 @@ The number on each desk pin is the number stamped on that part of the page.
 - The cards settling in and the hero text leaving use CSS scroll-driven animations (Chrome and Edge 115+, Safari 26+). Browsers without them skip just those two effects.
 - "Talk to the desk" uses the browser's own speech-to-text (the Web Speech API). Chrome sends the audio to Google to do that; the site itself stores nothing. Where a browser can't listen (Firefox, for now), people type or play an example instead.
 - Customer names, order quantities and file names in the demos are illustrative, not real client data. The Document AI scores are the pipeline's own measured results.
+- The three hackathon cards say what was built, taken from each project's own files: Sahi Byaaj from its README, NexaFiles from its README and pitch slides, C-DAWN from its finals deck. C-DAWN's numbers come from the organisers' official simulator, not from real flights, so keep the word “simulator” next to them.
+- The GDG card's DevJams figure (3,500+ registrations) is the 2025 edition's, from the official DevJams site.
 - Keel's card is written from the project's own README (Samsung PRISM GenAI Hackathon 2026). Its "with and without Keel" replay is a simplified illustration. The card has no code link because the repo is private; it links to the team's demo video instead.
