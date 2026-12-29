@@ -23,7 +23,7 @@
     { key: 'hacks', num: '06', label: 'Hackathon shelf', where: 'the shelf', obj: 'shelf' },
     { key: 'gdg', num: '07', label: 'GDG & my blogs', where: 'the magazines', obj: 'magazines' },
     { key: 'awards', num: '08', label: 'Awards', where: 'the frame', obj: 'frame' },
-    { key: 'how', num: '09', label: 'Rules I work by', where: 'the corkboard', obj: 'corkboard' },
+    { key: 'how', num: '09', label: 'Skills & tools', where: 'the corkboard', obj: 'corkboard' },
     { key: 'contact', num: '@', label: 'Chai & a chat', where: 'the kulhad', obj: 'kulhad' } // no number: the contact section has none
   ];
   AB.TOUR = TOUR;
@@ -178,7 +178,7 @@
     { group: 'Go to', ico: '↓', label: 'Hackathons', run: goTo('#hackathons'), kw: 'hackathons competitions wins trophies prizes exathon wehack pushpak c-dawn cdawn drones' },
     { group: 'Go to', ico: '↓', label: 'GDG & blogs', run: goTo('#community'), kw: 'gdg google developer community codechef sponsorships devjams women techies blog writing' },
     { group: 'Go to', ico: '↓', label: 'Awards', run: goTo('#awards'), kw: 'awards ignatian scholarship merit captain editor olympiad' },
-    { group: 'Go to', ico: '↓', label: 'How I work', run: goTo('#how'), kw: 'principles toolbox skills stack' },
+    { group: 'Go to', ico: '↓', label: 'Skills & tools', run: goTo('#how'), kw: 'skills tools toolbox stack how i work' },
     { group: 'Go to', ico: '↓', label: 'Contact', run: goTo('#contact'), kw: 'email talk reach' },
     { group: 'Do', ico: '↗', label: 'Try the Document AI live demo', run: openUrl('https://document-ai-pipeline.streamlit.app'), kw: 'pivot path document ai pipeline ocr demo streamlit try' },
     { group: 'Do', ico: '↗', label: 'Read my tea blog on Medium', run: openUrl('https://medium.com/gdg-vit/dad-called-me-a-failure-i-built-his-replacement-instead-d921723630d0'), kw: 'blog tea pushaan medium story read writing dad failure replacement' },

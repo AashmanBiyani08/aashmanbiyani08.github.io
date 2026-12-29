@@ -167,17 +167,17 @@ export function buildRoom(W, scene) {
   chair.rotation.y = 0.3;
   room.add(chair);
 
-  /* ---------- corkboard: “how I work” ---------- */
+  /* ---------- corkboard: one note for each group in the skills & tools section ---------- */
   const board = new THREE.Group();
   const bFrame = W.mesh(new RBox(1.3, 0.9, 0.05, 2, 0.015), woodDark);
   const corkMesh = W.mesh(new THREE.PlaneGeometry(1.18, 0.78), W.std(0xffffff, { map: W.tex(T.cork()), roughness: 1 }), { cast: false });
   corkMesh.position.z = 0.027;
   board.add(bFrame, corkMesh);
   const NOTES = [
-    ['Ask why first.', '#F6D776', -0.36, 0.16, 0.06],
-    ['Trust is a feature.', '#F4A7B5', 0.06, 0.18, -0.05],
-    ['Own the logic.', '#A9D9B8', -0.16, -0.18, -0.04],
-    ['Batch, don’t grind.', '#AFC8F0', 0.36, -0.14, 0.07]
+    ['Product', '#F6D776', -0.36, 0.16, 0.06],
+    ['Growth & GTM', '#F4A7B5', 0.06, 0.18, -0.05],
+    ['Build', '#A9D9B8', -0.16, -0.18, -0.04],
+    ['Words', '#AFC8F0', 0.36, -0.14, 0.07]
   ];
   const pinCols = [0xD9445F, 0x1E7A53, 0x2F5DA8, 0xC47F1A];
   NOTES.forEach(([text, col, x, y, r], i) => {

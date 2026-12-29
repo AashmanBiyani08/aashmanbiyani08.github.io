@@ -32,7 +32,7 @@
     hacks: ['trophy shelf', 'shelf', 'trophies', 'trophy', 'hackathons', 'hackathon'],
     gdg: ['magazines', 'magazine', 'gdg', 'g d g', 'blogs', 'blog', 'community'],
     awards: ['frame', 'awards', 'award', 'certificates', 'certificate'],
-    how: ['corkboard', 'cork board', 'notice board', 'pin board', 'how do you work', 'how you work', 'principles'],
+    how: ['corkboard', 'cork board', 'notice board', 'pin board', 'toolbox', 'tool box', 'skills', 'skill set', 'how do you work', 'how you work'],
     contact: ['kulhad', 'chai', 'cup', 'contact', 'email', 'get in touch']
   };
   const ACTS = {

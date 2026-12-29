@@ -44,7 +44,7 @@ The number on each desk pin is the number stamped on that part of the page.
 | 06 Hackathons | the shelf (06) | `hacks` |
 | 07 GDG On Campus VIT and the two blogs | the magazines (07) | `gdg` |
 | 08 Awards, and the skill each one stands for | the frame by the clock (08) | `awards` |
-| 09 How I work | the corkboard (09) | `how` |
+| 09 Skills and tools | the corkboard (09) | `how` |
 | Contact (no number) | the kulhad (@) | `contact` |
 
 ## What is where
